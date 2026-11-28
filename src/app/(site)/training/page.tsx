@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import TrainingView from "@/components/als/views/training-view";
+import CatalogGate from "@/components/als/catalog-gate";
 
 export const metadata: Metadata = {
   title: "Free fish farming training",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <TrainingView />;
+  return (
+    <CatalogGate>
+      <TrainingView />
+    </CatalogGate>
+  );
 }
