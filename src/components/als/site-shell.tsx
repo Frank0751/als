@@ -125,10 +125,14 @@ function Header() {
   // Close the mobile menu whenever the page changes
   useEffect(() => setOpen(false), [pathname]);
 
-  // While the mobile menu is open, lock page scroll and let Escape close it
+  // While the mobile menu is open, lock page scroll and let Escape close it.
+  // The lock goes on <html>, not <body>: with overflow-x: clip on <html>, a
+  // locked <body> becomes its own scroll container and the sticky header
+  // jumps back to the top of the page, taking the menu out of view.
   useEffect(() => {
     if (!open) return;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -137,7 +141,7 @@ function Header() {
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = "";
+      root.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
