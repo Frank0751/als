@@ -46,20 +46,20 @@
   /*
    * ALS brand scales ("Volta at work", CLAUDE.md section 8).
    * Existing utility classes keep their names so the whole app inherits
-   * the brand palette: teal-* = Volta Deep family, amber-* = Fingerling
+   * the brand palette: teal-* = sea blue family (from the ALS logo; the class names are historical), amber-* = Fingerling
    * Gold family, stone-* = warm ink text and hairline borders.
    */
-  --color-teal-50: #EAF1EE;
-  --color-teal-100: #D8E4E0;
-  --color-teal-200: #B9CFC9;
-  --color-teal-300: #93B3AC;
-  --color-teal-400: #4E7B76;
-  --color-teal-500: #2A5E5C;
-  --color-teal-600: #1C5453;
-  --color-teal-700: #145051;
-  --color-teal-800: #0F3D3E;
-  --color-teal-900: #0A2E2F;
-  --color-teal-950: #071F20;
+  --color-teal-50: #EAF2F7;
+  --color-teal-100: #D5E5EF;
+  --color-teal-200: #B3CFE0;
+  --color-teal-300: #8DB4CD;
+  --color-teal-400: #4F86A8;
+  --color-teal-500: #2A6A93;
+  --color-teal-600: #1C5A82;
+  --color-teal-700: #144C72;
+  --color-teal-800: #0B3C5D;
+  --color-teal-900: #082F4A;
+  --color-teal-950: #052033;
 
   --color-amber-50: #FBF3E3;
   --color-amber-100: #F5E6C8;
@@ -88,8 +88,10 @@
    * Semantic brand tokens (CLAUDE.md section 8). New code uses these names;
    * the teal/amber/stone scales above stay for the prototype views until
    * each one is rebuilt.
-   *   volta      #0F3D3E  headings, header, footer, dark sections
-   *   volta-night #071F20 footer and deepest panels
+   *   volta      #0B3C5D  deep sea blue: headings, header, footer, dark sections
+ *              (sea blue requested by ALS, 29 Nov 2026; matches the logo navy)
+ *   sea        #1E6F9F  lighter sea blue for highlights and rules (4.8:1 on sand)
+   *   volta-night #062436 footer and deepest panels
    *   sand       #F4F0E6  page background
    *   paper      #FDFCF8  raised surfaces (forms, tables)
    *   gold       #D4912A  CTA fills and highlights ONLY, never text on light
@@ -99,8 +101,9 @@
    *   ink-muted  #55605B  secondary text on light (5.8:1 on sand)
    *   line       #E1DBC9  hairline borders
    */
-  --color-volta: #0F3D3E;
-  --color-volta-night: #071F20;
+  --color-volta: #0B3C5D;
+  --color-volta-night: #062436;
+  --color-sea: #1E6F9F;
   --color-sand: #F4F0E6;
   --color-paper: #FDFCF8;
   --color-gold: #D4912A;
@@ -124,10 +127,10 @@ html {
   --card-foreground: #1A1F1E;
   --popover: #FDFCF8;
   --popover-foreground: #1A1F1E;
-  --primary: #0F3D3E;
+  --primary: #0B3C5D;
   --primary-foreground: #F4F0E6;
   --secondary: #E7E1D2;
-  --secondary-foreground: #0F3D3E;
+  --secondary-foreground: #0B3C5D;
   --muted: #EDE9DC;
   --muted-foreground: #55605B;
   --accent: #FBF3E3;
@@ -135,18 +138,18 @@ html {
   --destructive: #B42318;
   --border: #E1DBC9;
   --input: #D5CEBB;
-  --ring: #0F3D3E; /* Volta Deep focus ring on light surfaces: gold on sand is only 2.34:1 */
-  --chart-1: #0F3D3E;
+  --ring: #0B3C5D; /* Volta Deep focus ring on light surfaces: gold on sand is only 2.34:1 */
+  --chart-1: #0B3C5D;
   --chart-2: #D4912A;
   --chart-3: #2A5E5C;
   --chart-4: #8F6318;
   --chart-5: #55605B;
   --sidebar: #EDE9DC;
   --sidebar-foreground: #1A1F1E;
-  --sidebar-primary: #0F3D3E;
+  --sidebar-primary: #0B3C5D;
   --sidebar-primary-foreground: #F4F0E6;
   --sidebar-accent: #E7E1D2;
-  --sidebar-accent-foreground: #0F3D3E;
+  --sidebar-accent-foreground: #0B3C5D;
   --sidebar-border: #E1DBC9;
   --sidebar-ring: #D4912A;
 }
@@ -159,7 +162,7 @@ html {
   --popover: #121615;
   --popover-foreground: #F4F0E6;
   --primary: #F4F0E6;
-  --primary-foreground: #0F3D3E;
+  --primary-foreground: #0B3C5D;
   --secondary: #1A1F1E;
   --secondary-foreground: #F4F0E6;
   --muted: #1A1F1E;
@@ -177,7 +180,7 @@ html {
   --chart-5: #A3A697;
   --sidebar: #121615;
   --sidebar-foreground: #F4F0E6;
-  --sidebar-primary: #0F3D3E;
+  --sidebar-primary: #0B3C5D;
   --sidebar-primary-foreground: #F4F0E6;
   --sidebar-accent: #1A1F1E;
   --sidebar-accent-foreground: #F4F0E6;

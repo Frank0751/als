@@ -119,7 +119,8 @@ function Header() {
   const cart = useCart();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const count = cart.items.reduce((s, i) => s + i.qty, 0);
+  // Number of lines in the list, not fish: one line can be 5,000 fingerlings
+  const count = cart.items.length;
 
   // Close the mobile menu whenever the page changes
   useEffect(() => setOpen(false), [pathname]);
@@ -179,7 +180,7 @@ function Header() {
               <span className="hidden sm:inline">Request list</span>
               {count > 0 && (
                 <span className="tnum absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-gold px-1 text-[11px] font-bold text-ink">
-                  {count > 999 ? "999+" : count}
+                  {count}
                 </span>
               )}
             </Link>
@@ -228,7 +229,7 @@ function Header() {
               href="/training/apply"
               className="flex min-h-12 items-center justify-center rounded bg-gold px-4 text-base font-semibold text-ink hover:bg-amber-400"
             >
-              Apply to train, free
+              ALS Academy: register interest
             </Link>
             <TextSizeControl tone="light" />
           </div>
@@ -280,8 +281,8 @@ function Footer() {
           <h2 className={cn(heading, "text-left")}>Work with us</h2>
           <ul className="mt-3 space-y-1 text-sm">
             <FooterLink href="/partner">Partner and invest</FooterLink>
-            <FooterLink href="/training">Training programme</FooterLink>
-            <FooterLink href="/training/apply">Apply to train, free</FooterLink>
+            <FooterLink href="/training">ALS Academy</FooterLink>
+            <FooterLink href="/training/apply">Register for ALS Academy</FooterLink>
             <FooterLink href="/faqs">Questions and answers</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
           </ul>
@@ -302,6 +303,11 @@ function Footer() {
             <li>
               <a href={telHref(ALS.phone)} className="text-sand hover:underline">
                 Call {ALS.phone}
+              </a>
+            </li>
+            <li>
+              <a href={telHref(ALS.phoneNorway)} className="text-sand hover:underline">
+                Norway {ALS.phoneNorway}
               </a>
             </li>
             <li>

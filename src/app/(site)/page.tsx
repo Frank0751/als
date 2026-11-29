@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ALS, PHOTOS } from "@/content/als";
+import { ACADEMY, ALS, PHOTOS } from "@/content/als";
 import { ButtonLink, Photo, Section, SectionHeading, TextLink } from "@/components/site/primitives";
 import { Split, SplitTitle } from "@/components/site/split";
 
@@ -19,7 +19,7 @@ export default function HomePage() {
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-relaxed text-ink-muted sm:text-xl">
           {ALS.name} breeds tilapia fingerlings for fish farmers, grows tilapia to market size in cages on the
-          Volta River, and trains people to farm fish, free of charge.
+          Volta River, and is opening ALS Academy to train people in fish farming.
         </p>
         <div className="mt-8 flex justify-center">
           <ButtonLink href="/partner">Partner with ALS</ButtonLink>
@@ -27,7 +27,7 @@ export default function HomePage() {
         <p className="mt-6 text-center text-base leading-relaxed text-ink">
           Farming fish? <TextLink href="/fingerlings">See fingerling availability</TextLink>.{" "}
           <span className="whitespace-nowrap">
-            Want to learn? <TextLink href="/training">Train with us, free</TextLink>.
+            Want to learn? <TextLink href="/training">About ALS Academy</TextLink>.
           </span>
         </p>
       </header>
@@ -133,11 +133,11 @@ export default function HomePage() {
           }
         >
           <h2 id="training" className="text-3xl leading-tight text-volta sm:text-4xl lg:text-left">
-            Free training, on the farm and online
+            {ACADEMY.name}: training across the value chain
           </h2>
-          <p className="mt-5 text-lg leading-relaxed">
-            Anyone can apply. Women and persons with disabilities come first. People who cannot travel to {ALS.town}{" "}
-            learn through video lessons on this site, with captions on every video.
+          <p className="mt-3 text-base font-semibold text-sea">{ACADEMY.status}</p>
+          <p className="mt-4 text-lg leading-relaxed">
+            {ACADEMY.intro} Training will run on the farm in {ALS.town} and online, with captions on every video.
           </p>
           <p className="mt-4 text-lg leading-relaxed">
             Our target is to train more than {ALS.trainingTarget.people.toLocaleString("en-GB")} people in{" "}
@@ -147,9 +147,9 @@ export default function HomePage() {
             </Link>
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/training/apply">Apply to train, free</ButtonLink>
+            <ButtonLink href="/training/apply">Register your interest</ButtonLink>
             <ButtonLink href="/training" variant="secondary">
-              How training works
+              About the Academy
             </ButtonLink>
           </div>
         </Split>

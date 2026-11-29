@@ -114,7 +114,7 @@ export default function EnquiryForm({ kind }: { kind: Kind }) {
           <div className="flex flex-wrap gap-2">
             {PARTNER_TYPES.map((t) => (
               <label key={t} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-line px-3 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-                <input type="radio" name={`${p}-type`} value={t} checked={form.topic === t} onChange={() => set("topic", t)} className="accent-[#0F3D3E]" />
+                <input type="radio" name={`${p}-type`} value={t} checked={form.topic === t} onChange={() => set("topic", t)} className="accent-[#0B3C5D]" />
                 {t}
               </label>
             ))}

@@ -1,17 +1,122 @@
 import type { Metadata } from "next";
-import TrainingView from "@/components/als/views/training-view";
-import CatalogGate from "@/components/als/catalog-gate";
+import { ACADEMY, ALS, PHOTOS } from "@/content/als";
+import { ButtonLink, PageHeader, Photo, Section, SectionHeading, ToConfirm } from "@/components/site/primitives";
+import { Split } from "@/components/site/split";
 
 export const metadata: Metadata = {
-  title: "Free fish farming training",
-  description: "Free tilapia farming training on the farm in Akuse or online through video lessons, with a focus on women and persons with disabilities.",
+  title: "ALS Academy: fish farming training",
+  description:
+    "ALS Academy: inclusive aquaculture training for women, persons with disabilities and everyone who wants to farm fish, on the farm in Akuse and online. Coming soon.",
   alternates: { canonical: "/training" },
 };
 
-export default function Page() {
+// The training programme, named ALS Academy by ALS (29 Nov 2026). Enrolment
+// has not opened, so this page explains the programme and takes expressions
+// of interest through the application form. Session dates and the first
+// course outline arrive with milestone M3.
+
+const FORMATS = [
+  {
+    title: "On the farm",
+    text: `Practical sessions at our farm in ${ALS.town}, working with fish in the ponds and at the hatchery.`,
+  },
+  {
+    title: "Online",
+    text: "Video lessons on this website for people who cannot travel, each with captions and written notes, made to work on a low-cost phone.",
+  },
+] as const;
+
+export default function TrainingPage() {
   return (
-    <CatalogGate>
-      <TrainingView />
-    </CatalogGate>
+    <>
+      <PageHeader title={ACADEMY.name} intro={`${ACADEMY.title}, for women, persons with disabilities and everyone who wants to farm fish.`}>
+        <p className="mt-6 text-center">
+          <span className="inline-block rounded-sm border border-volta px-3 py-1 text-base font-semibold text-volta">
+            {ACADEMY.status}
+          </span>
+        </p>
+      </PageHeader>
+
+      <Section tone="paper" labelledBy="mission">
+        <Split
+          media={
+            <Photo
+              {...PHOTOS.training}
+              alt="A trainer working with a group of women beside a fish pond"
+              placeholder="an ALS training session"
+              priority
+              sizes="(min-width: 1024px) 640px, 100vw"
+              className="aspect-[3/2]"
+            />
+          }
+        >
+          <h2 id="mission" className="text-3xl leading-tight text-volta lg:text-left">
+            Who the Academy is for
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed">{ACADEMY.intro}</p>
+          <p className="mt-4 text-lg leading-relaxed">{ACADEMY.aim}</p>
+        </Split>
+      </Section>
+
+      <Section labelledBy="topics">
+        <SectionHeading
+          id="topics"
+          title="What you will learn"
+          lead="In-depth knowledge and practical skills across the aquaculture value chain."
+        />
+        <ol className="mx-auto max-w-3xl">
+          {ACADEMY.topics.map((t, i) => (
+            <li key={t} className="grid grid-cols-[3rem_1fr] items-baseline gap-4 border-b border-line py-5 last:border-b-0">
+              <span className="tnum font-serif text-2xl font-semibold text-sea" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="text-xl">{t}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mx-auto mt-8 max-w-3xl text-lg leading-relaxed">{ACADEMY.marketing}</p>
+      </Section>
+
+      <Section tone="paper" labelledBy="formats">
+        <SectionHeading id="formats" title="Two ways to learn" />
+        <dl className="mx-auto grid max-w-4xl gap-10 sm:grid-cols-2">
+          {FORMATS.map((f) => (
+            <div key={f.title} className="border-t-2 border-sea pt-5">
+              <dt className="font-serif text-2xl font-semibold text-volta">{f.title}</dt>
+              <dd className="mt-3 text-lg leading-relaxed">{f.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mx-auto mt-10 max-w-3xl text-base">
+          <ToConfirm block>
+            whether training is free for every participant, the first on-farm session dates, and the outline of the first
+            online course
+          </ToConfirm>
+        </div>
+      </Section>
+
+      <Section tone="volta" labelledBy="vision">
+        <div className="mx-auto max-w-3xl">
+          <h2 id="vision" className="text-3xl text-sand sm:text-4xl">
+            Our vision
+          </h2>
+          <p className="mt-8 text-center font-serif text-2xl leading-snug text-sand sm:text-3xl">{ACADEMY.vision}</p>
+        </div>
+      </Section>
+
+      <Section labelledBy="interest">
+        <SectionHeading
+          id="interest"
+          title="Be first to hear when enrolment opens"
+          lead={`${ACADEMY.announce} Register your interest now and we will contact you.`}
+        />
+        <div className="flex flex-wrap justify-center gap-3">
+          <ButtonLink href="/training/apply">Register your interest</ButtonLink>
+          <ButtonLink href="/partner" variant="secondary">
+            Support the Academy
+          </ButtonLink>
+        </div>
+      </Section>
+    </>
   );
 }

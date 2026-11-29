@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ALS, PHOTOS } from "@/content/als";
+import { ALS, LEADERSHIP, PHOTOS } from "@/content/als";
 import { ButtonLink, PageHeader, Photo, Section, SectionHeading, ToConfirm } from "@/components/site/primitives";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 // Story, mission, team, values and registration (CLAUDE.md section 3).
-// Story, team, values and registration details are due from ALS on 7 Dec.
+// Leadership supplied 29 Nov 2026. Story, values and registration are due from ALS on 7 Dec.
 
 export default function AboutPage() {
   return (
@@ -65,11 +65,28 @@ export default function AboutPage() {
 
       <Section labelledBy="team">
         <SectionHeading id="team" title="The people who run ALS" />
-        <div className="mx-auto max-w-3xl">
-          <ToConfirm block>
-            names, roles, a two or three line biography and a clear photo of each member of the leadership team
-          </ToConfirm>
-        </div>
+        <ul className="mx-auto max-w-4xl divide-y divide-line border-y border-line">
+          {LEADERSHIP.map((p) => (
+            <li key={p.name} className="grid gap-6 py-10 sm:grid-cols-[11rem_1fr] sm:gap-10">
+              <div
+                className="flex aspect-[4/5] w-40 items-center justify-center rounded border border-dashed border-gold-ink/60 bg-amber-50 p-3 text-center text-sm font-medium text-gold-ink sm:w-full"
+                role="img"
+                aria-label={`Photo of ${p.name} to come`}
+              >
+                [TO CONFIRM: photo of {p.name.split(" ")[0]}]
+              </div>
+              <div>
+                <h3 className="text-left text-2xl text-volta">{p.name}</h3>
+                <p className="mt-1 text-lg font-semibold text-sea">{p.role}</p>
+                <div className="mt-4 space-y-3 text-lg leading-relaxed">
+                  {p.bio.map((para) => (
+                    <p key={para.slice(0, 24)}>{para}</p>
+                  ))}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Section tone="paper" labelledBy="values">

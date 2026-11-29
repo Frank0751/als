@@ -3,8 +3,8 @@ import ApplyView from "@/components/als/views/apply-view";
 import CatalogGate from "@/components/als/catalog-gate";
 
 export const metadata: Metadata = {
-  title: "Apply to train, free",
-  description: "Apply for free fish farming training with Aquatic Link Solutions, on the farm or online.",
+  title: "Register for ALS Academy",
+  description: "Register your interest in ALS Academy fish farming training, on the farm in Akuse or online.",
   alternates: { canonical: "/training/apply" },
 };
 

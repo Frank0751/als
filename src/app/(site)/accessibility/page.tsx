@@ -51,7 +51,7 @@ export default function Page() {
             <ul className="mt-4 list-disc space-y-2 pl-5">
               {contents.map((c) => (
                 <li key={c.id}>
-                  <TextLink href={`#${c.id}`}>{c.title}</TextLink>
+                  <TextLink href={`#${c.id}`} standalone>{c.title}</TextLink>
                 </li>
               ))}
             </ul>
