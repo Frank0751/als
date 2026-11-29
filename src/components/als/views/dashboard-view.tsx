@@ -12,31 +12,27 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
-  ClipboardList, Package, CalendarDays, GraduationCap, BarChart3, Users,
-  Settings2, History, Mail, LogOut, ShieldCheck,
+  ClipboardList, Package, CalendarDays, GraduationCap, Users,
+  History, Mail, LogOut, ShieldCheck,
 } from "lucide-react";
 import OrdersTab from "./dashboard/orders-tab";
 import ApplicationsTab from "./dashboard/applications-tab";
 import ProductsTab from "./dashboard/products-tab";
-import CalendarTab from "./dashboard/calendar-tab";
+import RequestsTab from "./dashboard/requests-tab";
 import SessionsTab from "./dashboard/sessions-tab";
-import ReportsTab from "./dashboard/reports-tab";
-import SettingsTab from "./dashboard/settings-tab";
 import StaffTab from "./dashboard/staff-tab";
 import AuditTab from "./dashboard/audit-tab";
 import EmailsTab from "./dashboard/emails-tab";
 
-type TabId = "applications" | "orders" | "products" | "calendar" | "sessions" | "reports" | "emails" | "settings" | "staff" | "audit";
+type TabId = "applications" | "sessions" | "orders" | "requests" | "products" | "emails" | "staff" | "audit";
 
 const TABS: { id: TabId; label: string; icon: typeof ClipboardList; minRole: string }[] = [
   { id: "applications", label: "Academy applications", icon: GraduationCap, minRole: "STAFF" },
-  { id: "orders", label: "Orders & payments", icon: ClipboardList, minRole: "STAFF" },
-  { id: "products", label: "Stock & prices", icon: Package, minRole: "MANAGER" },
-  { id: "calendar", label: "Collection dates", icon: CalendarDays, minRole: "MANAGER" },
   { id: "sessions", label: "On-farm sessions", icon: CalendarDays, minRole: "STAFF" },
-  { id: "reports", label: "Sales reports", icon: BarChart3, minRole: "STAFF" },
+  { id: "orders", label: "Order requests", icon: ClipboardList, minRole: "STAFF" },
+  { id: "requests", label: "Notify me and quotes", icon: ClipboardList, minRole: "STAFF" },
+  { id: "products", label: "Products and fingerlings", icon: Package, minRole: "STAFF" },
   { id: "emails", label: "Emails sent", icon: Mail, minRole: "STAFF" },
-  { id: "settings", label: "Content & areas", icon: Settings2, minRole: "MANAGER" },
   { id: "staff", label: "Staff logins", icon: Users, minRole: "OWNER" },
   { id: "audit", label: "Who changed what", icon: History, minRole: "MANAGER" },
 ];
@@ -72,7 +68,7 @@ function LoginScreen() {
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-700 text-white"><ShieldCheck className="h-6 w-6" aria-hidden="true" /></span>
           <div>
             <h1 className="text-xl font-bold">ALS staff sign-in</h1>
-            <p className="text-xs text-muted-foreground">Only ALS staff can run orders, payments and stock.</p>
+            <p className="text-xs text-muted-foreground">For ALS staff: Academy applications, order requests and products.</p>
           </div>
         </div>
         <div className="mt-5 grid gap-3">
@@ -119,7 +115,7 @@ export default function DashboardView() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" className="rounded" onClick={() => navigate("home")}>Back to store</Button>
+          <Button variant="outline" className="rounded" onClick={() => navigate("home")}>Back to the website</Button>
           <Button variant="outline" className="rounded" onClick={logout}><LogOut className="h-4 w-4" aria-hidden="true" /> Sign out</Button>
         </div>
       </div>
@@ -149,13 +145,11 @@ export default function DashboardView() {
 
         <section aria-label={`${active} panel`}>
           {active === "applications" && <ApplicationsTab />}
-          {active === "orders" && <OrdersTab />}
-          {active === "products" && <ProductsTab />}
-          {active === "calendar" && <CalendarTab />}
           {active === "sessions" && <SessionsTab />}
-          {active === "reports" && <ReportsTab />}
+          {active === "orders" && <OrdersTab />}
+          {active === "requests" && <RequestsTab />}
+          {active === "products" && <ProductsTab />}
           {active === "emails" && <EmailsTab />}
-          {active === "settings" && <SettingsTab />}
           {active === "staff" && <StaffTab />}
           {active === "audit" && <AuditTab />}
         </section>

@@ -1,91 +1,87 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { errorResponse, requireStaff } from "@/lib/als/auth";
-import type { AdminOrdersDTO, OrderDTO, OrderItemDTO } from "@/lib/als/types";
+import { audit, errorResponse, HttpError, requireStaff } from "@/lib/als/auth";
+import { ORDER_STATUSES, ORDER_STATUS_LABEL, type OrderLine } from "@/lib/als/orders";
 
 export const dynamic = "force-dynamic";
 
-type OrderRow = Awaited<ReturnType<typeof db.order.findMany>>[number];
+// WhatsApp order requests for the admin portal (CLAUDE.md sections 4 and 6).
+// Staff read the saved requests, set a status and keep notes. Nothing is paid
+// on the site, so there are no payment, receipt or tracking fields here.
 
-function serialize(o: OrderRow): OrderDTO {
-  return {
-    id: o.id,
-    orderNumber: o.orderNumber,
-    customerName: o.customerName,
-    customerPhone: o.customerPhone,
-    customerEmail: o.customerEmail,
-    customerCity: o.customerCity,
-    fulfilment: o.fulfilment as "PICKUP" | "DELIVERY",
-    areaName: o.areaName,
-    areaFee: o.areaFee,
-    deliveryDate: o.deliveryDate,
-    items: JSON.parse(o.items) as OrderItemDTO[],
-    subtotal: o.subtotal,
-    total: o.total,
-    status: o.status,
-    paymentMethod: o.paymentMethod,
-    paymentRef: o.paymentRef,
-    receiptCode: o.receiptCode,
-    receiptIssuedAt: o.receiptIssuedAt ? o.receiptIssuedAt.toISOString() : null,
-    whatsappSent: o.whatsappSent,
-    notes: o.notes,
-    createdAt: o.createdAt.toISOString(),
-    events: o.events.map((e) => ({ id: e.id, status: e.status, note: e.note, actor: e.actor, createdAt: e.createdAt.toISOString() })),
-    proofs: o.proofs.map((p) => ({ id: p.id, name: p.name, uploadedAt: p.uploadedAt.toISOString() })),
-  };
+function parseItems(json: string): OrderLine[] {
+  try {
+    const v = JSON.parse(json) as unknown;
+    return Array.isArray(v) ? (v as OrderLine[]) : [];
+  } catch {
+    return [];
+  }
 }
 
-// GET /api/admin/orders, everything on the ALS orders screen
+// GET: every order request, newest first. Filtering happens in the browser.
 export async function GET(req: NextRequest) {
   try {
     await requireStaff(req.headers.get("x-staff-token"), "STAFF");
-    const [rawOrders, demandRows, quotes, inbox] = await Promise.all([
-      db.order.findMany({
-        orderBy: { createdAt: "desc" },
-        include: { events: { orderBy: { createdAt: "asc" } }, proofs: { orderBy: { uploadedAt: "desc" } } },
-        take: 400,
-      }),
-      db.notifyRequest.findMany({ orderBy: { createdAt: "desc" }, take: 50, include: { product: true } }),
-      db.quoteRequest.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
-      db.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
-    ]);
-
-    const dto: AdminOrdersDTO = {
-      orders: rawOrders.map(serialize),
-      demand: demandRows.map((d) => ({
-        id: d.id,
-        name: d.name,
-        phone: d.phone,
-        productName: d.product.name,
-        createdAt: d.createdAt.toISOString(),
+    const rows = await db.order.findMany({ orderBy: { createdAt: "desc" }, take: 1000 });
+    return NextResponse.json({
+      orders: rows.map((o) => ({
+        id: o.id,
+        orderNumber: o.orderNumber,
+        customerName: o.customerName,
+        customerPhone: o.customerPhone,
+        fulfilment: o.fulfilment,
+        deliveryLocation: o.deliveryLocation,
+        preferredDate: o.preferredDate,
+        items: parseItems(o.items),
+        total: o.total,
+        customerNote: o.customerNote,
+        status: o.status,
+        staffNotes: o.staffNotes,
+        whatsappOpened: o.whatsappOpened,
+        createdAt: o.createdAt.toISOString(),
+        updatedAt: o.updatedAt.toISOString(),
       })),
-      quotes: quotes.map((q) => ({
-        id: q.id,
-        name: q.name,
-        org: q.org,
-        phone: q.phone,
-        email: q.email,
-        message: q.message,
-        createdAt: q.createdAt.toISOString(),
-      })),
-      inbox: messagesToDTO(inbox),
-    };
-    return NextResponse.json(dto);
+    });
   } catch (e) {
     return NextResponse.json(errorResponse(e), { status: errorResponse(e).status });
   }
 }
 
-function messagesToDTO(
-  rows: Awaited<ReturnType<typeof db.contactMessage.findMany>>
-): AdminOrdersDTO["inbox"] {
-  return rows.map((m) => ({
-    id: m.id,
-    name: m.name,
-    email: m.email,
-    phone: m.phone,
-    subject: m.subject,
-    message: m.message,
-    createdAt: m.createdAt.toISOString(),
-  }));
+// PATCH { orderNumber, status?, staffNotes? }: change the status or the staff notes
+export async function PATCH(req: NextRequest) {
+  try {
+    const staff = await requireStaff(req.headers.get("x-staff-token"), "STAFF");
+    const b = (await req.json()) as { orderNumber?: string; status?: string; staffNotes?: string | null };
+    if (!b.orderNumber) throw new HttpError(400, "Missing order reference.");
+    const order = await db.order.findUnique({ where: { orderNumber: b.orderNumber.trim().toUpperCase() } });
+    if (!order) throw new HttpError(404, "Order request not found.");
+
+    const data: { status?: string; staffNotes?: string | null } = {};
+    if (b.status !== undefined) {
+      if (!(ORDER_STATUSES as readonly string[]).includes(b.status)) throw new HttpError(400, "Choose a valid status.");
+      data.status = b.status;
+    }
+    if (b.staffNotes !== undefined) {
+      const notes = (b.staffNotes ?? "").trim();
+      if (notes.length > 4000) throw new HttpError(400, "Staff notes are too long (4,000 characters at most).");
+      data.staffNotes = notes || null;
+    }
+    if (Object.keys(data).length === 0) throw new HttpError(400, "Nothing to change.");
+
+    await db.order.update({ where: { id: order.id }, data });
+
+    if (data.status !== undefined && data.status !== order.status) {
+      await audit(
+        staff.name,
+        "ORDER_STATUS",
+        `${order.orderNumber}: ${ORDER_STATUS_LABEL[order.status] ?? order.status} to ${ORDER_STATUS_LABEL[data.status] ?? data.status}`
+      );
+    }
+    if (data.staffNotes !== undefined && data.staffNotes !== order.staffNotes) {
+      await audit(staff.name, "ORDER_NOTES", `${order.orderNumber}: staff notes updated`);
+    }
+    return NextResponse.json({ ok: true });
+  } catch (e) {
+    return NextResponse.json(errorResponse(e), { status: errorResponse(e).status });
+  }
 }

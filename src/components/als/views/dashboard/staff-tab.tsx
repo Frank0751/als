@@ -62,7 +62,7 @@ export default function StaffTab() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground">
-        Owners can do everything. Managers cannot change staff logins or page content. Staff logins can confirm payments and update order stages only. Every change is recorded in “Who changed what”.
+        Owners can do everything. Managers cannot change staff logins or page content. Staff logins can see products and update order requests, notify-me lists and quotes, but cannot change products or prices. Every change is recorded in “Who changed what”.
       </p>
 
       <div className="overflow-x-auto rounded border bg-white">

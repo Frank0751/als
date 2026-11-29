@@ -1,339 +1,476 @@
 "use client";
 
-// Orders & payments, every order on one screen, one-click updates, payment confirmation
+// Order requests: the WhatsApp order requests customers send from the
+// marketplace and fingerlings pages. Staff set a status, keep notes, message the
+// customer and export the list. Nothing is paid on the site (CLAUDE.md section 4).
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { AdminOrdersDTO, OrderDTO, OrderItemDTO } from "@/lib/als/types";
+import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { useStaff } from "@/lib/als/store";
-import { StatusBadge } from "../../ui-bits";
-import { fmtDate, fmtDateTime, ghs, statusLabel, waLink } from "@/lib/als/format";
 import { api } from "@/lib/als/api";
+import {
+  ORDER_STATUSES, ORDER_STATUS_LABEL, dateText, ghsText, orderMessage, waDigits, type OrderLine,
+} from "@/lib/als/orders";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
-import {
-  MessageCircle, BadgeCheck, PackageCheck, Truck, Store, CheckCircle2, XCircle,
-  Lightbulb, FileQuestion, Inbox, Eye, EyeOff,
-} from "lucide-react";
 
-const FILTERS = ["ALL", "RECEIVED", "CONTACTED", "CONFIRMED", "COMPLETED", "CANCELLED"] as const;
+export type OrderDTO = {
+  id: string; orderNumber: string; customerName: string; customerPhone: string;
+  fulfilment: string; deliveryLocation: string | null; preferredDate: string | null;
+  items: OrderLine[]; total: number; customerNote: string | null;
+  status: string; staffNotes: string | null; whatsappOpened: boolean;
+  createdAt: string; updatedAt: string;
+};
 
-function nextStage(order: OrderDTO): { status: string; label: string; icon: typeof CheckCircle2 } | null {
-  // WhatsApp request pipeline (CLAUDE.md section 6): New, Contacted, Confirmed, Completed
-  if (order.status === "RECEIVED") return { status: "CONTACTED", label: "Mark contacted", icon: MessageCircle };
-  if (order.status === "CONTACTED") return { status: "CONFIRMED", label: "Confirm request", icon: BadgeCheck };
-  if (order.status === "CONFIRMED" || order.status === "PAYMENT_CONFIRMED" || order.status === "PREPARING" || order.status === "READY_OUT" || order.status === "OUT_FOR_DELIVERY") return { status: "COMPLETED", label: "Mark completed", icon: CheckCircle2 };
-  return null;
+// ---------- shared with the requests tab ----------
+
+export const STATUS_OPTIONS = ORDER_STATUSES.map((s) => ({ value: s as string, label: ORDER_STATUS_LABEL[s] }));
+export const TRIGGER = "h-11 w-full rounded bg-paper data-[size=default]:h-11";
+export const FIELD = "h-11 rounded bg-paper";
+export const LINK_BUTTON = "inline-flex min-h-11 items-center rounded border border-volta px-4 text-sm font-semibold text-volta hover:bg-volta hover:text-paper";
+
+export function statusLabel(s: string): string {
+  return ORDER_STATUS_LABEL[s] ?? s;
 }
 
-function ProofImage({ proofId, token }: { proofId: string; token: string }) {
-  const [src, setSrc] = useState<string | null>(null);
-  const [show, setShow] = useState(false);
-  const load = async () => {
-    if (src) return;
-    try {
-      const res = await api<{ dataUrl: string }>(`/api/admin/proof/${proofId}`, { token });
-      setSrc(res.dataUrl);
-      setShow(true);
-    } catch {
-      toast({ title: "Could not open proof", variant: "destructive" });
-    }
-  };
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/)[0] || name;
+}
+
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^0-9+]/g, "")}`;
+}
+
+export function waLink(phone: string, text: string): string {
+  return `https://wa.me/${waDigits(phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/** "29 Nov 2026, 14:05" in the viewer's local time. */
+export function receivedText(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+export function Detail({ term, children }: { term: string; children: ReactNode }) {
   return (
-    <div>
-      <Button size="sm" variant="outline" className="rounded" onClick={load}>
-        <Eye className="h-3.5 w-3.5" aria-hidden="true" /> View payment proof
-      </Button>
-      {show && src && (
-         
-        <img src={src} alt="Uploaded payment proof" className="mt-2 max-h-72 rounded border" />
-      )}
+    <div className="min-w-0">
+      <dt className="text-xs font-medium text-ink-muted">{term}</dt>
+      <dd className="mt-0.5 break-words text-sm text-ink">{children}</dd>
     </div>
   );
 }
 
-function OrderDialog({ order, token, role, onDone }: { order: OrderDTO; token: string; role: string; onDone: () => void }) {
-  const [method, setMethod] = useState(order.paymentMethod ?? "MOMO");
-  const [ref, setRef] = useState(order.paymentRef ?? "");
-  const [busy, setBusy] = useState(false);
+export const STATUS_SENTENCE: Record<string, string> = {
+  NEW: "We have your request and will confirm availability soon.",
+  CONTACTED: "We are checking availability for you.",
+  CONFIRMED: "Your order is confirmed. We will agree payment and the date with you directly.",
+  COMPLETED: "Thank you for your order.",
+  CANCELLED: "This request has been cancelled.",
+};
 
-  const act = async (action: string, extra?: Record<string, unknown>) => {
-    setBusy(true);
-    try {
-      await api(`/api/admin/orders/${order.orderNumber}`, { method: "PATCH", body: { action, ...extra }, token });
-      toast({ title: "Done", description: `Order ${order.orderNumber} updated.` });
-      onDone();
-    } catch (e) {
-      toast({ title: "Action failed", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
-    } finally {
-      setBusy(false);
-    }
+// ---------- helpers ----------
+
+function lineText(i: OrderLine): string {
+  return `${i.qty.toLocaleString("en-GB")} x ${i.name}${i.variant ? ` (${i.variant})` : ""}`;
+}
+
+function itemsSummary(items: OrderLine[]): string {
+  if (items.length === 0) return "No items";
+  const first = lineText(items[0]);
+  return items.length === 1 ? first : `${first} and ${items.length - 1} more`;
+}
+
+function fulfilmentText(o: OrderDTO): string {
+  return o.fulfilment === "DELIVERY" ? `Delivery to ${o.deliveryLocation || "location to agree"}` : "Farm pickup at Akuse";
+}
+
+function customerWaText(o: OrderDTO): string {
+  return `Hello ${firstName(o.customerName)}, this is Aquatic Link Solutions about your order request ${o.orderNumber}. ${STATUS_SENTENCE[o.status] ?? ""}`.trim();
+}
+
+function asRequest(o: OrderDTO) {
+  return {
+    orderNumber: o.orderNumber,
+    customerName: o.customerName,
+    customerPhone: o.customerPhone,
+    fulfilment: (o.fulfilment === "DELIVERY" ? "DELIVERY" : "PICKUP") as "PICKUP" | "DELIVERY",
+    deliveryLocation: o.deliveryLocation,
+    preferredDate: o.preferredDate,
+    items: o.items,
+    total: o.total,
+    customerNote: o.customerNote,
   };
+}
 
-  const next = nextStage(order);
-  const items = order.items as OrderItemDTO[];
+function localISODate(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// ---------- CSV export ----------
+
+function csvCell(v: string): string {
+  const safe = /^[=+\-@]/.test(v) ? `'${v}` : v;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function exportCsv(rows: OrderDTO[]) {
+  const head = ["ref", "received", "name", "phone", "fulfilment", "location", "preferred date", "items", "total (GHS)", "status", "staff notes"];
+  const body = rows.map((o) => [
+    o.orderNumber,
+    receivedText(o.createdAt),
+    o.customerName,
+    o.customerPhone,
+    o.fulfilment === "DELIVERY" ? "Delivery" : "Pickup",
+    o.fulfilment === "DELIVERY" ? o.deliveryLocation ?? "" : "Akuse farm",
+    o.preferredDate ?? "",
+    o.items.map(lineText).join("; "),
+    o.total.toFixed(2),
+    statusLabel(o.status),
+    o.staffNotes ?? "",
+  ]);
+  const text = "﻿" + [head, ...body].map((r) => r.map((c) => csvCell(String(c))).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `als-order-requests-${localISODate()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Written out in full so Tailwind sees the class at build time.
+const ROW_COLS = "md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,1.6fr)]";
+
+// ---------- expanded row ----------
+
+function OrderDetail({ o, token, onSaved }: { o: OrderDTO; token: string | null; onSaved: (patch: Partial<OrderDTO>) => void }) {
+  const uid = useId();
+  const [status, setStatus] = useState(o.status);
+  const [notes, setNotes] = useState(o.staffNotes ?? "");
+  const [saving, setSaving] = useState(false);
+  const [noteState, setNoteState] = useState<"" | "saving" | "saved" | "failed">("");
+  const changed = status !== o.status;
+
+  async function saveStatus() {
+    if (!changed) return;
+    setSaving(true);
+    try {
+      await api("/api/admin/orders", { method: "PATCH", token, body: { orderNumber: o.orderNumber, status } });
+      onSaved({ status });
+      toast({ title: "Status saved.", description: `${o.orderNumber} is now ${statusLabel(status)}.` });
+    } catch (e) {
+      toast({ title: "Status not saved", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function saveNotes() {
+    if (notes.trim() === (o.staffNotes ?? "")) return;
+    setNoteState("saving");
+    try {
+      await api("/api/admin/orders", { method: "PATCH", token, body: { orderNumber: o.orderNumber, staffNotes: notes } });
+      onSaved({ staffNotes: notes.trim() || null });
+      setNoteState("saved");
+    } catch (e) {
+      setNoteState("failed");
+      toast({ title: "Note not saved", description: e instanceof Error ? e.message : "Try again.", variant: "destructive" });
+    }
+  }
+
+  async function copyOrder() {
+    try {
+      await navigator.clipboard.writeText(orderMessage(asRequest(o)));
+      toast({ title: "Order copied", description: `${o.orderNumber} is on your clipboard.` });
+    } catch {
+      toast({ title: "Could not copy", description: "Your browser blocked the clipboard. Select the lines and copy them by hand.", variant: "destructive" });
+    }
+  }
 
   return (
-    <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
-      <DialogHeader>
-        <DialogTitle className="flex flex-wrap items-center gap-2 text-left">
-          {order.orderNumber} <StatusBadge status={order.status} /> {ghs(order.total)}
-        </DialogTitle>
-        <DialogDescription className="text-left">
-          {order.customerName} · {order.customerPhone} · placed {fmtDateTime(order.createdAt)}
-        </DialogDescription>
-      </DialogHeader>
-
-      <div className="space-y-4 text-sm">
-        <div className="grid gap-2 rounded border bg-stone-50 p-3 sm:grid-cols-2">
-          <p><span className="text-muted-foreground">Fulfilment:</span> <b>{order.fulfilment === "PICKUP" ? "Farm pickup" : `Delivery, ${order.areaName}`}</b></p>
-          <p><span className="text-muted-foreground">Date:</span> <b>{fmtDate(order.deliveryDate)}</b></p>
-          <p><span className="text-muted-foreground">Subtotal:</span> <b>{ghs(order.subtotal)}</b> <span className="text-muted-foreground">+ fee {ghs(order.areaFee)}</span></p>
-          <p><span className="text-muted-foreground">WhatsApp sent:</span> <b>{order.whatsappSent ? "yes" : "not marked"}</b></p>
-          {order.customerEmail && <p className="sm:col-span-2"><span className="text-muted-foreground">Email:</span> <b>{order.customerEmail}</b></p>}
-          {order.notes && <p className="sm:col-span-2"><span className="text-muted-foreground">Customer note:</span> <b>{order.notes}</b></p>}
-        </div>
-
-        <div>
-          <p className="font-semibold">Items</p>
-          <div className="mt-1.5 divide-y rounded border">
-            {items.map((i, n) => (
-              <div key={n} className="flex items-start justify-between gap-2 p-2.5">
-                <div>
-                  <p className="font-medium">{i.name}</p>
-                  <p className="text-xs text-muted-foreground">{i.variant}</p>
-                </div>
-                <p className="whitespace-nowrap font-bold">{i.qty.toLocaleString()} × {ghs(i.unitPrice)} = {ghs(i.lineTotal)}</p>
-              </div>
+    <div id={`order-panel-${o.id}`} className="border-t border-line bg-paper px-4 py-5 sm:px-5">
+      <h4 className="text-base text-volta">Items requested</h4>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[520px] border-collapse text-sm">
+          <caption className="sr-only">Items in order request {o.orderNumber}</caption>
+          <thead>
+            <tr className="border-b border-line text-left text-xs font-medium text-ink-muted">
+              <th scope="col" className="py-2 pr-3 font-medium">Item</th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">Quantity</th>
+              <th scope="col" className="py-2 pr-3 text-right font-medium">Unit price</th>
+              <th scope="col" className="py-2 text-right font-medium">Line total</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {o.items.map((i, n) => (
+              <tr key={`${i.refId}-${n}`}>
+                <td className="py-2 pr-3 text-ink">
+                  {i.name}
+                  {i.variant && <span className="text-ink-muted"> ({i.variant})</span>}
+                </td>
+                <td className="tnum py-2 pr-3 text-right text-ink">{i.qty.toLocaleString("en-GB")} {i.unit}{i.qty === 1 ? "" : "s"}</td>
+                <td className="tnum py-2 pr-3 text-right text-ink">{ghsText(i.unitPrice)}</td>
+                <td className="tnum py-2 text-right text-ink">{ghsText(i.lineTotal)}</td>
+              </tr>
             ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-line">
+              <th scope="row" colSpan={3} className="py-2 pr-3 text-right font-semibold text-ink">Total</th>
+              <td className="tnum py-2 text-right font-semibold text-volta">{ghsText(o.total)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Detail term="Phone"><a className="tnum text-sea underline underline-offset-2" href={telHref(o.customerPhone)}>{o.customerPhone}</a></Detail>
+        <Detail term="Pickup or delivery">{fulfilmentText(o)}</Detail>
+        <Detail term="Preferred date">{dateText(o.preferredDate)}</Detail>
+        <Detail term="Received">{receivedText(o.createdAt)}</Detail>
+        <Detail term="Customer opened WhatsApp">{o.whatsappOpened ? "yes" : "no"}</Detail>
+        <Detail term="Customer note">{o.customerNote || "None"}</Detail>
+      </dl>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor={`${uid}-status`}>Status</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id={`${uid}-status`} className={TRIGGER}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <a href={waLink(order.customerPhone, `Hello ${order.customerName}, this is Aquatic Link Solutions about your order ${order.orderNumber} (${ghs(order.total)}).`)} target="_blank" rel="noreferrer">
-            <Button size="sm" variant="outline" className="rounded"><MessageCircle className="h-3.5 w-3.5" aria-hidden="true" /> WhatsApp customer</Button>
-          </a>
-          {order.receiptCode && <Badge variant="outline" className="self-center border-teal-200 bg-teal-50 text-teal-800">Receipt {order.receiptCode}</Badge>}
-        </div>
-
-        {order.proofs.length > 0 ? (
-          <ProofImage proofId={order.proofs[0]!.id} token={token} />
-        ) : order.status === "RECEIVED" ? (
-          <p className="flex items-center gap-2 rounded bg-amber-50 p-2.5 text-xs text-amber-800"><FileQuestion className="h-4 w-4 shrink-0" aria-hidden="true" /> No payment proof on file yet. ALS shares payment details directly when the request is confirmed.</p>
-        ) : null}
-
-        {/* payment confirmation */}
-        {!order.receiptCode && order.status !== "CANCELLED" && (
-          <div className="rounded border-2 border-teal-600 bg-teal-50 p-3">
-            <p className="flex items-center gap-2 font-semibold"><BadgeCheck className="h-4 w-4 text-teal-700" aria-hidden="true" /> Confirm payment against the proof above</p>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="pm">Method</Label>
-                <Select value={method} onValueChange={setMethod}>
-                  <SelectTrigger id="pm" className="mt-1"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="MOMO">Mobile money (MoMo)</SelectItem>
-                    <SelectItem value="BANK">Bank transfer (GHS)</SelectItem>
-                    <SelectItem value="USD">USD transfer</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="pref">Reference</Label>
-                <Input id="pref" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="Transaction ref" className="mt-1" />
-              </div>
-            </div>
-            <Button className="mt-3 w-full rounded" disabled={busy} onClick={() => act("confirm_payment", { paymentMethod: method, paymentRef: ref })}>
-              {busy ? "Working…" : `Confirm payment & issue receipt, ${ghs(order.total)}`}
+          <div className="flex flex-wrap items-center gap-3">
+            <Button className="min-h-11 rounded bg-volta px-5 text-paper hover:bg-volta/90" onClick={() => void saveStatus()} disabled={!changed || saving}>
+              {saving ? "Saving" : "Save status"}
             </Button>
-            <p className="mt-1 text-[11px] text-muted-foreground">Only ALS staff can mark an order as paid. This issues the branded receipt and emails the customer.</p>
+            {changed && !saving && (
+              <button type="button" className="min-h-11 px-2 text-sm text-ink-muted underline underline-offset-2" onClick={() => setStatus(o.status)}>
+                Undo change
+              </button>
+            )}
           </div>
-        )}
+        </div>
 
-        {/* stage buttons */}
-        {next && (
-          <Button className="w-full rounded" disabled={busy} onClick={() => act("set_status", { status: next.status })}>
-            <next.icon className="h-4 w-4" aria-hidden="true" /> {next.label}, notify customer
-          </Button>
-        )}
-
-        {/* timeline */}
-        <div>
-          <p className="font-semibold">History</p>
-          <ol className="mt-1.5 space-y-1.5">
-            {order.events.map((e) => (
-              <li key={e.id} className="rounded border bg-stone-50 p-2.5 text-xs">
-                <p><b>{statusLabel(e.status)}</b>{e.actor ? `, ${e.actor}` : ""} <span className="text-muted-foreground">· {fmtDateTime(e.createdAt)}</span></p>
-                {e.note && <p className="mt-0.5 text-muted-foreground">{e.note}</p>}
-              </li>
-            ))}
-          </ol>
+        <div className="space-y-1.5">
+          <Label htmlFor={`${uid}-notes`}>Staff notes</Label>
+          <Textarea
+            id={`${uid}-notes`}
+            rows={4}
+            className="rounded bg-white"
+            value={notes}
+            onChange={(e) => { setNotes(e.target.value); setNoteState(""); }}
+            onBlur={() => void saveNotes()}
+            aria-describedby={`${uid}-notes-hint`}
+          />
+          <p id={`${uid}-notes-hint`} className="text-xs text-ink-muted" aria-live="polite">
+            {noteState === "saving" ? "Saving note" : noteState === "saved" ? "Note saved" : noteState === "failed" ? "Note not saved. Click outside the box to try again." : "Visible to ALS staff only. Saves when you leave the box."}
+          </p>
         </div>
       </div>
 
-      <DialogFooter>
-        {role !== "STAFF" && order.status !== "CANCELLED" && order.status !== "COMPLETED" && (
-          <Button variant="destructive" disabled={busy} onClick={() => act("cancel")} className="rounded">
-            <XCircle className="h-4 w-4" aria-hidden="true" /> Cancel order (restores stock)
-          </Button>
-        )}
-      </DialogFooter>
-    </DialogContent>
+      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <a href={waLink(o.customerPhone, customerWaText(o))} target="_blank" rel="noreferrer" className={LINK_BUTTON}>
+          Message {firstName(o.customerName)} on WhatsApp<span className="sr-only"> (opens WhatsApp)</span>
+        </a>
+        <a href={telHref(o.customerPhone)} className="inline-flex min-h-11 items-center rounded border border-line px-4 text-sm font-semibold text-ink hover:bg-white">
+          Call {o.customerPhone}
+        </a>
+        <Button variant="ghost" className="min-h-11 rounded text-sea" onClick={() => void copyOrder()}>Copy order</Button>
+        <p className="w-full text-xs text-ink-muted">The WhatsApp message mentions the saved status: {statusLabel(o.status)}.</p>
+      </div>
+    </div>
   );
 }
 
+// ---------- tab ----------
+
 export default function OrdersTab() {
-  const { token, staff } = useStaff();
-  const [data, setData] = useState<AdminOrdersDTO | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
-  const [selected, setSelected] = useState<OrderDTO | null>(null);
-  const [busy, setBusy] = useState(false);
+  const token = useStaff((s) => s.token);
+  const [orders, setOrders] = useState<OrderDTO[] | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [statusF, setStatusF] = useState("ALL");
 
   const load = useCallback(async () => {
-    if (!token) return;
-    setBusy(true);
+    setLoading(true);
+    setError("");
     try {
-      setData(await api<AdminOrdersDTO>("/api/admin/orders", { token }));
+      const d = await api<{ orders: OrderDTO[] }>("/api/admin/orders", { token });
+      setOrders(d.orders);
     } catch (e) {
-      toast({ title: "Could not load orders", description: e instanceof Error ? e.message : "", variant: "destructive" });
+      setError(e instanceof Error ? e.message : "Could not load order requests.");
     } finally {
-      setBusy(false);
+      setLoading(false);
     }
   }, [token]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
 
-  const orders = useMemo(() => (data?.orders ?? []).filter((o) => filter === "ALL" || o.status === filter), [data, filter]);
-  const counts = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const o of data?.orders ?? []) c[o.status] = (c[o.status] ?? 0) + 1;
-    return c;
-  }, [data]);
+  const all = useMemo(() => orders ?? [], [orders]);
 
-  if (!data) return <p className="text-sm text-muted-foreground">{busy ? "Loading orders…" : "No data."}</p>;
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    const digits = term.replace(/[^0-9]/g, "");
+    return all.filter((o) =>
+      (statusF === "ALL" || o.status === statusF) &&
+      (!term ||
+        o.orderNumber.toLowerCase().includes(term) ||
+        o.customerName.toLowerCase().includes(term) ||
+        o.customerPhone.toLowerCase().includes(term) ||
+        (digits.length >= 3 && o.customerPhone.replace(/[^0-9]/g, "").includes(digits)))
+    );
+  }, [all, q, statusF]);
 
-  const attention = data.orders.filter((o) => o.status === "RECEIVED" && o.proofs.length > 0);
+  const filtersOn = q !== "" || statusF !== "ALL";
+  function clearFilters() { setQ(""); setStatusF("ALL"); }
+
+  function patchLocal(id: string, patch: Partial<OrderDTO>) {
+    setOrders((prev) => (prev ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  }
+
+  const newCount = all.filter((o) => o.status === "NEW").length;
+
+  const heading = (
+    <div className="mb-6">
+      <h2 className="text-2xl text-volta">Order requests</h2>
+      <p className="mx-auto mt-1 max-w-xl text-center text-sm text-ink-muted">
+        Saved when a customer presses Send order on WhatsApp, so there is a record even if the chat is lost. Payment and dates are agreed with the customer directly.
+      </p>
+    </div>
+  );
+
+  if (loading && !orders) {
+    return (
+      <div>
+        {heading}
+        <div role="status" className="space-y-px border border-line bg-line">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="h-16 animate-pulse bg-paper" aria-hidden="true" />)}
+          <span className="sr-only">Loading order requests</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !orders) {
+    return (
+      <div>
+        {heading}
+        <div role="alert" className="rounded border border-red-200 bg-red-50 px-4 py-4">
+          <p className="text-sm font-semibold text-red-800">Could not load order requests.</p>
+          <p className="mt-1 text-sm text-red-800">{error}</p>
+          <Button variant="outline" className="mt-3 min-h-11 rounded" onClick={() => void load()}>Retry</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
-      {attention.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded border-2 border-amber-300 bg-amber-50 p-3.5">
-          <BadgeCheck className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-          <p className="text-sm text-amber-900"><b>{attention.length}</b> order(s) have payment proof waiting for your confirmation.</p>
-          <Button size="sm" className="rounded" onClick={() => setFilter("RECEIVED")}>Review now</Button>
+      {heading}
+
+      {all.length === 0 ? (
+        <div className="border border-line bg-paper px-5 py-10">
+          <p className="mx-auto max-w-md text-center text-sm text-ink">No order requests yet. They appear here as soon as a customer sends one from the website.</p>
         </div>
-      )}
-
-      <Tabs defaultValue="orders">
-        <TabsList className="flex w-full justify-start overflow-x-auto">
-          <TabsTrigger value="orders">Orders ({data.orders.length})</TabsTrigger>
-          <TabsTrigger value="demand">Notify-me ({data.demand.length})</TabsTrigger>
-          <TabsTrigger value="quotes">Quotes ({data.quotes.length})</TabsTrigger>
-          <TabsTrigger value="inbox">Inbox ({data.inbox.length})</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="orders" className="mt-4">
-          <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto pb-1">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                onClick={() => setFilter(f)}
-                className={cn("shrink-0 rounded border px-3 py-1.5 text-xs font-semibold", filter === f ? "border-teal-700 bg-teal-700 text-white" : "bg-white text-stone-600 hover:border-teal-600")}
-              >
-                {f === "ALL" ? "All" : statusLabel(f)} {counts[f] ? `(${counts[f]})` : ""}
-              </button>
-            ))}
+      ) : (
+        <>
+          <div className="grid gap-4 border-b border-line pb-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-1.5">
+              <Label htmlFor="ord-search">Search by reference, name or phone</Label>
+              <Input id="ord-search" type="search" className={FIELD} value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ord-f-status">Status</Label>
+              <Select value={statusF} onValueChange={setStatusF}>
+                <SelectTrigger id="ord-f-status" className={TRIGGER}><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All statuses</SelectItem>
+                  {STATUS_OPTIONS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
-          <div className="overflow-x-auto rounded border bg-white">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="border-b bg-stone-50 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                  <th className="px-3 py-2.5">Order</th>
-                  <th className="px-3 py-2.5">Customer</th>
-                  <th className="px-3 py-2.5">Fulfilment</th>
-                  <th className="px-3 py-2.5">Date</th>
-                  <th className="px-3 py-2.5">Total</th>
-                  <th className="px-3 py-2.5">Status</th>
-                  <th className="px-3 py-2.5"></th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {orders.map((o) => (
-                  <tr key={o.id} className="hover:bg-teal-50/40">
-                    <td className="px-3 py-2.5">
-                      <button className="font-bold text-teal-800 hover:underline" onClick={() => setSelected(o)}>{o.orderNumber}</button>
-                      {o.proofs.length > 0 && <Badge className="ml-1.5 bg-amber-100 text-amber-900 hover:bg-amber-100">proof</Badge>}
-                    </td>
-                    <td className="px-3 py-2.5">{o.customerName}<span className="block text-xs text-muted-foreground">{o.customerPhone}</span></td>
-                    <td className="px-3 py-2.5 text-xs">{o.fulfilment === "PICKUP" ? "Pickup" : o.areaName}</td>
-                    <td className="px-3 py-2.5 text-xs">{fmtDate(o.deliveryDate)}</td>
-                    <td className="px-3 py-2.5 font-bold">{ghs(o.total)}</td>
-                    <td className="px-3 py-2.5"><StatusBadge status={o.status} /></td>
-                    <td className="px-3 py-2.5 text-right">
-                      <Button size="sm" variant="outline" className="rounded" onClick={() => setSelected(o)}>Open</Button>
-                    </td>
-                  </tr>
-                ))}
-                {orders.length === 0 && (
-                  <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">No orders in this view.</td></tr>
-                )}
-              </tbody>
-            </table>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <p className="tnum text-sm text-ink" aria-live="polite">
+              Showing {filtered.length} of {all.length}
+              {newCount > 0 && <span className="text-ink-muted"> | {newCount} new</span>}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {filtersOn && <Button variant="ghost" className="min-h-11 rounded" onClick={clearFilters}>Clear filters</Button>}
+              <Button variant="outline" className="min-h-11 rounded border-line" onClick={() => exportCsv(filtered)} disabled={filtered.length === 0}>
+                Export CSV ({filtered.length})
+              </Button>
+              <Button variant="ghost" className="min-h-11 rounded" onClick={() => void load()} disabled={loading}>
+                {loading ? "Refreshing" : "Refresh"}
+              </Button>
+            </div>
           </div>
-        </TabsContent>
+          {error && <p role="alert" className="mb-3 text-sm text-red-800">Refresh failed: {error}</p>}
 
-        <TabsContent value="demand" className="mt-4 space-y-2">
-          <p className="flex items-center gap-2 text-sm text-muted-foreground"><Lightbulb className="h-4 w-4 text-teal-700" aria-hidden="true" /> “Notify me” requests show what customers want before you restock.</p>
-          {data.demand.map((d) => (
-            <Card key={d.id}><CardContent className="flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm">
-              <div><p className="font-semibold">{d.productName}</p><p className="text-xs text-muted-foreground">requested {fmtDateTime(d.createdAt)}</p></div>
-              <div className="text-right"><p className="font-medium">{d.name}</p><p className="text-xs text-muted-foreground">{d.phone}</p></div>
-            </CardContent></Card>
-          ))}
-          {data.demand.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No requests yet.</p>}
-        </TabsContent>
-
-        <TabsContent value="quotes" className="mt-4 space-y-2">
-          {data.quotes.map((q) => (
-            <Card key={q.id}><CardContent className="p-3.5 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold">{q.org ?? q.name}</p>
-                <p className="text-xs text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {fmtDateTime(q.createdAt)}</p>
+          {filtered.length === 0 ? (
+            <div className="border border-line bg-paper px-5 py-10">
+              <p className="mx-auto max-w-md text-center text-sm text-ink">No order requests match these filters.</p>
+              <div className="mt-3 flex justify-center">
+                <Button variant="outline" className="min-h-11 rounded" onClick={clearFilters}>Clear filters</Button>
               </div>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">{q.message}</p>
-            </CardContent></Card>
-          ))}
-          {data.quotes.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No quote requests yet.</p>}
-        </TabsContent>
-
-        <TabsContent value="inbox" className="mt-4 space-y-2">
-          {data.inbox.map((m) => (
-            <Card key={m.id}><CardContent className="p-3.5 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold"><Inbox className="mr-1.5 inline h-3.5 w-3.5 text-teal-700" aria-hidden="true" />{m.subject}</p>
-                <p className="text-xs text-muted-foreground">{fmtDateTime(m.createdAt)}</p>
+            </div>
+          ) : (
+            <>
+              <div aria-hidden="true" className={`hidden gap-x-4 border border-b-0 border-line bg-paper px-5 py-2 text-xs font-medium text-ink-muted md:grid ${ROW_COLS}`}>
+                <span>Customer</span><span>Received</span><span>Items</span><span className="text-right">Total</span><span>Status</span><span>Pickup or delivery</span>
               </div>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">{m.message}</p>
-              <p className="mt-1 text-xs text-muted-foreground">,  {m.name} · {m.email ?? ""}{m.phone ? ` · ${m.phone}` : ""}</p>
-            </CardContent></Card>
-          ))}
-          {data.inbox.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Inbox is empty.</p>}
-        </TabsContent>
-      </Tabs>
-
-      {selected && (
-        <Dialog open={!!selected} onOpenChange={(v) => !v && setSelected(null)}>
-          {selected && <OrderDialog order={selected} token={token!} role={staff!.role} onDone={() => { setSelected(null); void load(); }} />}
-        </Dialog>
+              <ul className="divide-y divide-line border border-line bg-white">
+                {filtered.map((o) => {
+                  const isOpen = open === o.id;
+                  return (
+                    <li key={o.id}>
+                      <button
+                        type="button"
+                        className={`grid min-h-11 w-full gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-paper sm:px-5 md:items-center ${ROW_COLS}`}
+                        onClick={() => setOpen(isOpen ? null : o.id)}
+                        aria-expanded={isOpen}
+                        aria-controls={isOpen ? `order-panel-${o.id}` : undefined}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-volta">{o.customerName}</span>
+                          <span className="tnum block text-xs text-ink-muted">{o.orderNumber}</span>
+                        </span>
+                        <span className="tnum text-xs text-ink-muted md:text-sm md:text-ink">
+                          <span className="md:sr-only">Received </span>{receivedText(o.createdAt)}
+                        </span>
+                        <span className="min-w-0 truncate text-sm text-ink">{itemsSummary(o.items)}</span>
+                        <span className="tnum text-sm font-medium text-ink md:text-right">{ghsText(o.total)}</span>
+                        <span className={`text-sm font-medium ${o.status === "NEW" ? "text-volta" : o.status === "CANCELLED" ? "text-ink-muted" : "text-ink"}`}>
+                          <span className="md:sr-only">Status: </span>{statusLabel(o.status)}
+                        </span>
+                        <span className="min-w-0 text-sm text-ink">
+                          <span className="block truncate">{o.fulfilment === "DELIVERY" ? `Delivery, ${o.deliveryLocation || "location to agree"}` : "Pickup at farm"}</span>
+                          <span className="tnum block text-xs text-ink-muted">
+                            Preferred: {dateText(o.preferredDate)}
+                            <span className="sr-only">{isOpen ? ", hide details" : ", show details"}</span>
+                          </span>
+                        </span>
+                      </button>
+                      {isOpen && <OrderDetail o={o} token={token} onSaved={(p) => patchLocal(o.id, p)} />}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </div>
   );

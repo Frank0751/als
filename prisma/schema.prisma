@@ -10,152 +10,50 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Fingerlings and marketplace items share one table; `kind` separates them.
 model Product {
-  id             String          @id @default(cuid())
-  kind           String // "FINGERLING" | "MARKET"
-  name           String
-  category       String // Fingerlings: size class. Market: Nets, Harvesting, Feed & accessories, Water & aeration, Transport & packaging, Safety
-  description    String
-  spec           String? // stocking/spec text for fingerlings
-  price          Float // per unit price in GHS (per fingerling for fingerlings)
-  unit           String // "fingerling" | "each" | "pack" | "set" ...
-  stock          Int             @default(0)
-  availability   String          @default("AVAILABLE") // FINGERLINGS: AVAILABLE | LIMITED | FULLY_BOOKED | NEXT_CYCLE (set by ALS, CLAUDE.md section 4)
-  availabilityNote String?       // e.g. fully booked until date, next production cycle month
-  imageUrl       String?
-  priceTiers     String? // JSON: [{ "minQty": 1000, "price": 1.10, "label": "1,000+" }]
-  featured       Boolean         @default(false)
-  active         Boolean         @default(true)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  reviews        Review[]
-  notifyRequests NotifyRequest[]
+  id               String          @id @default(cuid())
+  slug             String          @unique // clean URL: /marketplace/[slug] (CLAUDE.md section 10)
+  kind             String // "FINGERLING" | "MARKET"
+  name             String
+  category         String // Fingerlings: size class. Market: Nets, Harvesting equipment, Accessories, ...
+  description      String
+  spec             String? // size and stocking text for fingerlings
+  price            Float // GHS per unit (per fingerling for fingerlings)
+  unit             String // "fingerling" | "each" | "pack" | "set" ...
+  stockStatus      String          @default("IN_STOCK") // marketplace: IN_STOCK | LOW_STOCK | OUT_OF_STOCK
+  availability     String          @default("AVAILABLE") // fingerlings: AVAILABLE | LIMITED | FULLY_BOOKED | NEXT_CYCLE (CLAUDE.md section 4)
+  availableFrom    String? // ISO date: "Fully booked until" or next cycle date
+  availabilityNote String?
+  imageUrl         String?
+  imageAlt         String? // required whenever imageUrl is set (CLAUDE.md section 9)
+  priceTiers       String? // JSON: [{ "minQty": 1000, "price": 1.10, "label": "1,000+" }]
+  active           Boolean         @default(true)
+  position         Int             @default(0)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  notifyRequests   NotifyRequest[]
 }
 
-model Review {
-  id        String   @id @default(cuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id])
-  name      String
-  location  String
-  rating    Int // 1..5
-  comment   String
-  verified  Boolean  @default(true)
-  createdAt DateTime @default(now())
-}
-
-// Dates ALS opens for collection / delivery of live fish and goods.
-model CollectionDate {
-  id       String  @id @default(cuid())
-  date     String  @unique // ISO "2026-12-04"
-  isOpen   Boolean @default(true)
-  capacity Int     @default(25)
-  booked   Int     @default(0)
-  note     String?
-}
-
-model DeliveryArea {
-  id   String @id @default(cuid())
-  name String @unique
-  fee  Float
-}
-
-model TrainingCourse {
-  id           String            @id @default(cuid())
-  title        String
-  type         String // "ON_FARM" | "SEMINAR" | "WORKSHOP" | "ONLINE"
-  description  String
-  fee          Float
-  durationText String
-  covers       String // JSON array of what it covers
-  imageUrl     String?
-  active       Boolean           @default(true)
-  sessions     TrainingSession[]
-}
-
-model TrainingSession {
-  id       String    @id @default(cuid())
-  courseId String
-  course   TrainingCourse  @relation(fields: [courseId], references: [id])
-  date     String // ISO date
-  timeText String
-  location String
-  seats    Int
-  booked   Int       @default(0)
-  bookings Booking[]
-}
-
-model Booking {
-  id           String          @id @default(cuid())
-  reference    String          @unique
-  sessionId    String
-  session      TrainingSession @relation(fields: [sessionId], references: [id])
-  customerName String
-  phone        String
-  email        String?
-  seats        Int
-  total        Float
-  status       String          @default("PENDING_PAYMENT") // PENDING_PAYMENT | CONFIRMED | CANCELLED
-  createdAt    DateTime        @default(now())
-}
-
+// WhatsApp order requests (CLAUDE.md section 4). Saved when the customer
+// presses "Send order on WhatsApp", so ALS has a record even if the chat is
+// lost. No payment here: online payment, if added later, gets its own table.
+// Mirrors order_requests in the Supabase schema.
 model Order {
-  id              String      @id @default(cuid())
-  orderNumber     String      @unique
-  customerName    String
-  customerPhone   String
-  customerEmail   String?
-  customerCity    String?
-  fulfilment      String // "PICKUP" | "DELIVERY"
-  areaName        String?
-  areaFee         Float       @default(0)
-  deliveryDate    String? // chosen from ALS-open dates
-  items           String // JSON snapshot of lines
-  subtotal        Float
-  total           Float
-  status          String      @default("RECEIVED") // RECEIVED | PAYMENT_CONFIRMED | PREPARING | READY_OUT | COMPLETED | CANCELLED
-  paymentMethod   String? // MOMO | BANK | USD
-  paymentRef      String?
-  receiptCode     String?     @unique
-  receiptIssuedAt DateTime?
-  whatsappSent    Boolean     @default(false)
-  notes           String?
-  isTest          Boolean     @default(false)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-  events          OrderEvent[]
-  proofs          ProofFile[]
-}
-
-model OrderEvent {
-  id        String   @id @default(cuid())
-  orderId   String
-  order     Order    @relation(fields: [orderId], references: [id])
-  status    String
-  note      String?
-  actor     String?
-  createdAt DateTime @default(now())
-}
-
-model ProofFile {
-  id          String   @id @default(cuid())
-  orderNumber String
-  order       Order    @relation(fields: [orderNumber], references: [orderNumber])
-  name        String
-  dataUrl     String
-  uploadedAt  DateTime @default(now())
-}
-
-model Customer {
-  id        String   @id @default(cuid())
-  phone     String   @unique
-  name      String
-  email     String?
-  city      String?
-  address   String?
-  pinHash   String
-  createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  orderNumber      String   @unique // ALS-2026-00001
+  customerName     String
+  customerPhone    String
+  fulfilment       String // "PICKUP" | "DELIVERY"
+  deliveryLocation String?
+  preferredDate    String? // ISO date
+  items            String // JSON snapshot: [{ kind, refId, name, variant, qty, unit, unitPrice, lineTotal }]
+  total            Float
+  customerNote     String?
+  status           String   @default("NEW") // NEW | CONTACTED | CONFIRMED | COMPLETED | CANCELLED
+  staffNotes       String?
+  whatsappOpened   Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Staff {
@@ -179,22 +77,25 @@ model AuditLog {
 }
 
 model NotifyRequest {
-  id        String   @id @default(cuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id])
-  name      String
-  phone     String
-  createdAt DateTime @default(now())
+  id         String    @id @default(cuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  notifiedAt DateTime? // set when ALS has messaged the customer
+  createdAt  DateTime  @default(now())
 }
 
 model QuoteRequest {
-  id        String   @id @default(cuid())
-  name      String
-  org       String?
-  phone     String
-  email     String?
-  message   String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  name       String
+  org        String?
+  phone      String
+  email      String?
+  message    String
+  status     String   @default("NEW") // NEW | CONTACTED | CONFIRMED | COMPLETED | CANCELLED
+  staffNotes String?
+  createdAt  DateTime @default(now())
 }
 
 model ContactMessage {
@@ -227,8 +128,8 @@ model EmailLog {
 
 // Free training programme applications (CLAUDE.md section 5)
 model TrainingApplication {
-  id         String   @id @default(cuid())
-  ref        String   @unique
+  id         String       @id @default(cuid())
+  ref        String       @unique
   fullName   String
   phone      String
   email      String?
@@ -241,23 +142,23 @@ model TrainingApplication {
   source     String?
   disability String?
   consent    Boolean
-  status     String   @default("RECEIVED")
+  status     String       @default("RECEIVED")
   notes      String?
   sessionId  String? // preferred on-farm session, if any
   session    FarmSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
-  createdAt  DateTime @default(now())
+  createdAt  DateTime     @default(now())
 }
 
 // On-farm training dates ALS opens in the admin portal (CLAUDE.md section 5).
 // Mirrors training_sessions in the Supabase schema. Training is free: no fees.
 model FarmSession {
-  id           String   @id @default(cuid())
+  id           String                @id @default(cuid())
   startsOn     String // ISO date "2027-01-12"
   endsOn       String?
   location     String
   seats        Int
   notes        String?
-  isOpen       Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  isOpen       Boolean               @default(true)
+  createdAt    DateTime              @default(now())
   applications TrainingApplication[]
 }

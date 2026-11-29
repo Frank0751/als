@@ -18,17 +18,17 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 
 export type FingerlingSize = {
   id: string;
+  slug: string;
   name: string;
   unit: string;
   price: number;
   priceTiers: PriceTier[] | null;
   availability: "AVAILABLE" | "LIMITED" | "FULLY_BOOKED" | "NEXT_CYCLE" | string;
-  availabilityNote: string | null;
 };
 
 const QUICK = [500, 1000, 5000];
 
-export default function FingerlingRequest({ size, nextDate }: { size: FingerlingSize; nextDate: string | null }) {
+export default function FingerlingRequest({ size }: { size: FingerlingSize }) {
   const add = useCart((s) => s.add);
   const inList = useCart((s) => s.items.some((i) => i.refId === size.id));
   const [qty, setQty] = useState(1000);
@@ -45,12 +45,12 @@ export default function FingerlingRequest({ size, nextDate }: { size: Fingerling
     add({
       kind: "FINGERLING",
       refId: size.id,
+      slug: size.slug,
       name: size.name,
-      variant: `${qty.toLocaleString("en-GB")} fingerlings${nextCycle ? ", next production cycle" : ""}`,
+      variant: nextCycle ? "next production cycle" : "",
       qty,
       unit: size.unit,
       unitPrice,
-      date: nextCycle ? null : nextDate,
     });
     toast({ title: "Added to your request list", description: `${qty.toLocaleString("en-GB")} × ${size.name}` });
   };
@@ -131,7 +131,7 @@ export default function FingerlingRequest({ size, nextDate }: { size: Fingerling
   );
 }
 
-function NotifyDialog({ size, open, setOpen }: { size: FingerlingSize; open: boolean; setOpen: (v: boolean) => void }) {
+export function NotifyDialog({ size, open, setOpen }: { size: { id: string; name: string }; open: boolean; setOpen: (v: boolean) => void }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
