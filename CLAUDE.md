@@ -14,10 +14,10 @@ Aquatic Link Solutions (ALS) is a tilapia aquaculture business in Akuse, Eastern
 - **Grow-out:** ALS also raises tilapia from fingerling to market size in cages on the Volta River.
 - **Training:** ALS trains people in fish farming, with a focus on women and persons with disabilities. Target: train over 1,000 people in 4 years.
 - **Mission:** supply quality stocking materials, promote sustainable fish farming, and contribute to the growth of Ghana's aquaculture industry.
-- **Market position:** demand for ALS fingerlings is already higher than supply. The website is NOT mainly a sales tool for fingerlings. ALS has been in the business for over 17 years and grows mainly by recommendation. About 70% of its clients are women.
+- **Market position:** demand for ALS fingerlings is already higher than supply. The website is NOT mainly a sales tool for fingerlings. ALS has been in the business for over 17 years (confirmed 29 Nov 2026) and grows mainly by recommendation. About 70% of its clients are women.
 - **Contacts:** +233 54 649 3694 (main contact, phone and WhatsApp), +47 90 204 338 (Norway), aquaticlinksolutions@gmail.com. Farm: VRA junction, Power House Street, Akuse (Google Maps pin 6.1017508, 0.1276723).
 - **Leadership (supplied 29 Nov 2026):** James Opoku Agyemang, Founder and CEO; Abigail Obeng Agyemang, General Manager (17+ years in aquaculture). Bios are in `src/content/als.ts`.
-- **Training brand:** the programme is called **ALS Academy** ("Inclusive aquaculture education"), currently "Coming soon". Text supplied 29 Nov 2026 is in `src/content/als.ts`.
+- **Training brand:** the programme is called **ALS Academy** ("Inclusive aquaculture education"), currently "Coming soon". Training is free (confirmed 29 Nov 2026). Text supplied 29 Nov 2026 is in `src/content/als.ts`.
 
 ## 2. What the website is for
 
@@ -201,7 +201,7 @@ Matches the milestones in `PROJECT_STATUS.md`.
 
 ## 14. Still to confirm with ALS
 
-Received 29 Nov 2026 from James: Norway number, map location, leadership names and bios, ALS Academy text, colour preference (sea blue), and a marketing banner showing the logo (still need the logo as separate PNG or SVG files).
+Received 29 Nov 2026 from James: Norway number, map location, leadership names and bios, ALS Academy text, colour preference (sea blue), and the logo (PNG, white on royal blue; in `public/brand/`, favicon in `src/app/icon.png`). An SVG version would still help for print and sharp scaling.
 
 Requested from Abigail on 28 November 2026 (see `docs/messages/content_list_whatsapp.txt` and the "Content from ALS" tab in the tracker):
 

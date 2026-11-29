@@ -2,21 +2,42 @@
 
 // Shared small UI pieces for the ALS platform
 
+import Image from "next/image";
 import { Star, Fish, Package, GraduationCap, ImageIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { statusColor, statusLabel } from "@/lib/als/format";
 
-export function Logo({ size = 34, withText = true, light = false }: { size?: number; withText?: boolean; light?: boolean }) {
+/**
+ * ALS logo (supplied 29 Nov 2026). The header uses the square mark (drop, fish
+ * and hand) beside the name, because the lettering inside the full logo is
+ * too small to read at header size. `full` shows the complete logo tile.
+ */
+export function Logo({
+  size = 44,
+  withText = true,
+  light = false,
+  full = false,
+}: {
+  size?: number;
+  withText?: boolean;
+  light?: boolean;
+  full?: boolean;
+}) {
+  if (full)
+    return (
+      <Image
+        src="/brand/als-logo.png"
+        width={783}
+        height={1011}
+        alt="Aquatic Link Solutions (ALS) logo"
+        sizes={`${size}px`}
+        style={{ width: size, height: "auto" }}
+        className="select-none"
+      />
+    );
   return (
-    <span className="inline-flex items-center gap-2 select-none">
-      <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="4" fill="#0B3C5D" />
-        <path d="M14 32c6-9 15-14 24-14 3 0 6 .5 9 1.5L44 26c5 1.5 8 4.5 9 6-1 1.5-4 4.5-9 6l3 6.5c-3 1-6 1.5-9 1.5-9 0-18-5-24-14z" fill="#ffffff" />
-        <circle cx="21.5" cy="30" r="2" fill="#0B3C5D" />
-        <path d="M47 17.5 54 12l-1.5 9" fill="#D4912A" />
-        <path d="M47 46.5 54 52l-1.5-9" fill="#D4912A" />
-      </svg>
-      {/* Placeholder mark and wordmark until ALS sends its logo files (CLAUDE.md section 14) */}
+    <span className="inline-flex items-center gap-2.5 select-none">
+      <Image src="/brand/als-mark.png" width={512} height={512} alt="" aria-hidden="true" sizes={`${size}px`} style={{ width: size, height: size }} priority />
       {withText && (
         <span
           className={cn(

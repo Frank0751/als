@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     template: "%s | Aquatic Link Solutions",
   },
   description:
-    "Aquatic Link Solutions produces tilapia fingerlings in Akuse, Eastern Region, raises market-size tilapia in cages on the Volta River, and is opening ALS Academy for fish farming training. Partnership and investment enquiries welcome.",
+    "Aquatic Link Solutions produces tilapia fingerlings in Akuse, Eastern Region, raises market-size tilapia in cages on the Volta River, and is opening ALS Academy for free fish farming training. Partnership and investment enquiries welcome.",
   keywords: [
     "tilapia fingerlings Ghana",
     "fish farming Ghana",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     "fish farm training Ghana",
     "aquaculture investment Ghana",
   ],
-  icons: { icon: "/logo.svg" },
+  // Favicon and Apple touch icon come from src/app/icon.png and apple-icon.png (the ALS mark)
   openGraph: {
     title: "Aquatic Link Solutions, tilapia fingerlings from Akuse, Ghana",
     description:

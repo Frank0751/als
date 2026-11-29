@@ -19,7 +19,7 @@ export default function HomePage() {
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-relaxed text-ink-muted sm:text-xl">
           {ALS.name} breeds tilapia fingerlings for fish farmers, grows tilapia to market size in cages on the
-          Volta River, and is opening ALS Academy to train people in fish farming.
+          Volta River, and is opening ALS Academy to train people in fish farming, free of charge.
         </p>
         <div className="mt-8 flex justify-center">
           <ButtonLink href="/partner">Partner with ALS</ButtonLink>
@@ -137,7 +137,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-3 text-base font-semibold text-sea">{ACADEMY.status}</p>
           <p className="mt-4 text-lg leading-relaxed">
-            {ACADEMY.intro} Training will run on the farm in {ALS.town} and online, with captions on every video.
+            {ACADEMY.intro} Training will be free, on the farm in {ALS.town} and online, with captions on every video.
           </p>
           <p className="mt-4 text-lg leading-relaxed">
             Our target is to train more than {ALS.trainingTarget.people.toLocaleString("en-GB")} people in{" "}

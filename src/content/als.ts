@@ -25,6 +25,7 @@ export const ALS = {
     listing: "https://share.google/VEc4gbd8bNn3MFojt",
     directions: "https://www.google.com/maps/dir/?api=1&destination=6.1017508,0.1276723",
   },
+  /** Over 17 years in business (confirmed by ALS, 29 Nov 2026). */
   yearsInBusiness: 17,
   /** "About 70% of its clients are women." */
   womenClientsPercent: 70,
@@ -62,6 +63,8 @@ export const ACADEMY = {
   name: "ALS Academy",
   title: "Inclusive aquaculture education",
   status: "Coming soon",
+  /** Confirmed by ALS on 29 Nov 2026: training is free for participants. */
+  free: "Training is free of charge.",
   intro:
     "A major mission of ALS Academy is to empower women and persons with disabilities through education, skills development and practical training across the whole aquaculture value chain.",
   topics: [
