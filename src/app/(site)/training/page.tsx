@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ACADEMY, ALS, PHOTOS } from "@/content/als";
 import { ButtonLink, PageHeader, Photo, Section, SectionHeading, ToConfirm } from "@/components/site/primitives";
 import { Split } from "@/components/site/split";
+import { getOpenSessions, sessionDates } from "@/lib/als/sessions";
 
 export const metadata: Metadata = {
   title: "ALS Academy: fish farming training",
@@ -11,9 +12,10 @@ export const metadata: Metadata = {
 };
 
 // The training programme, named ALS Academy by ALS (29 Nov 2026). Enrolment
-// has not opened, so this page explains the programme and takes expressions
-// of interest through the application form. Session dates and the first
-// course outline arrive with milestone M3.
+// has not opened, so this page explains the programme and takes registrations
+// through the application form. On-farm dates come from the admin portal.
+
+export const dynamic = "force-dynamic";
 
 const FORMATS = [
   {
@@ -26,7 +28,8 @@ const FORMATS = [
   },
 ] as const;
 
-export default function TrainingPage() {
+export default async function TrainingPage() {
+  const sessions = await getOpenSessions();
   return (
     <>
       <PageHeader title={ACADEMY.name} intro={`${ACADEMY.title}, for women, persons with disabilities and everyone who wants to farm fish. ${ACADEMY.free}`}>
@@ -88,8 +91,39 @@ export default function TrainingPage() {
           ))}
         </dl>
         <div className="mx-auto mt-10 max-w-3xl text-base">
-          <ToConfirm block>the first on-farm session dates and the outline of the first online course</ToConfirm>
+          <ToConfirm block>the outline of the first online course</ToConfirm>
         </div>
+      </Section>
+
+      <Section labelledBy="dates">
+        <SectionHeading
+          id="dates"
+          title="Upcoming farm dates"
+          lead="ALS sets the on-farm dates. Choose one when you register, or leave it open."
+        />
+        {sessions.length === 0 ? (
+          <p className="mx-auto max-w-2xl text-center text-lg leading-relaxed">
+            No farm dates are open yet. Register your interest and we will contact you when the first dates are set.
+          </p>
+        ) : (
+          <ul className="mx-auto max-w-3xl divide-y divide-line border-y border-line">
+            {sessions.map((s) => (
+              <li key={s.id} className="grid gap-1 py-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6">
+                <div>
+                  <p className="text-xl font-semibold text-volta">{sessionDates(s.startsOn, s.endsOn)}</p>
+                  <p className="text-lg">{s.location}</p>
+                </div>
+                <p className="tnum text-lg font-semibold">
+                  {s.full ? (
+                    <span className="text-ink-muted">Full</span>
+                  ) : (
+                    `${s.seats - s.taken} ${s.seats - s.taken === 1 ? "place" : "places"} left`
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section tone="volta" labelledBy="vision">

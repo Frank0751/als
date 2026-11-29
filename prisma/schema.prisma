@@ -221,7 +221,7 @@ model EmailLog {
   toEmail   String
   subject   String
   body      String
-  kind      String // ORDER_STAGE | RECEIPT | BOOKING | ONLINE_COURSE
+  kind      String // ORDER_STAGE | RECEIPT | BOOKING | ONLINE_COURSE | APPLICATION | APPLICATION_STATUS
   createdAt DateTime @default(now())
 }
 
@@ -232,7 +232,7 @@ model TrainingApplication {
   fullName   String
   phone      String
   email      String?
-  gender     String
+  gender     String? // optional and consented (CLAUDE.md section 9)
   ageRange   String
   region     String
   town       String
@@ -243,5 +243,21 @@ model TrainingApplication {
   consent    Boolean
   status     String   @default("RECEIVED")
   notes      String?
+  sessionId  String? // preferred on-farm session, if any
+  session    FarmSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
   createdAt  DateTime @default(now())
+}
+
+// On-farm training dates ALS opens in the admin portal (CLAUDE.md section 5).
+// Mirrors training_sessions in the Supabase schema. Training is free: no fees.
+model FarmSession {
+  id           String   @id @default(cuid())
+  startsOn     String // ISO date "2027-01-12"
+  endsOn       String?
+  location     String
+  seats        Int
+  notes        String?
+  isOpen       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  applications TrainingApplication[]
 }

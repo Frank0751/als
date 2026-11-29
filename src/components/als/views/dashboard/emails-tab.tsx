@@ -1,6 +1,6 @@
 "use client";
 
-// Order emails, every email the platform sent, at every stage (simulated store of outbound mail)
+// Emails sent: every email the site has sent or tried to send
 
 import { useCallback, useEffect, useState } from "react";
 import { useStaff } from "@/lib/als/store";
@@ -15,6 +15,8 @@ const KIND_LABEL: Record<string, string> = {
   RECEIPT: "Receipt",
   BOOKING: "Booking",
   ONLINE_COURSE: "Online course link",
+  APPLICATION: "Academy application",
+  APPLICATION_STATUS: "Application status",
 };
 
 export default function EmailsTab() {
@@ -41,7 +43,7 @@ export default function EmailsTab() {
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        Every order stage sends an email to the customer and to ALS. In production these deliver through Resend; here you see exactly what customers receive.
+        Every email the site sends is recorded here, including ALS Academy confirmations and status updates. Until the Resend email service is set up, messages are recorded but not delivered, and say so at the top.
       </p>
       {emails.map((e) => (
         <div key={e.id} className="rounded border bg-white">
