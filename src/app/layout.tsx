@@ -30,11 +30,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Aquatic Link Solutions, tilapia fingerlings and free fish farming training | Akuse, Ghana",
+    default: "Aquatic Link Solutions | Tilapia fingerlings from Akuse, Ghana",
     template: "%s | Aquatic Link Solutions",
   },
   description:
-    "Aquatic Link Solutions produces quality tilapia fingerlings in Akuse, Eastern Region, and raises market-size tilapia in cages on the Volta River. Free fish farming training, equipment marketplace, partnership and investment enquiries.",
+    "Aquatic Link Solutions produces tilapia fingerlings in Akuse, Eastern Region, raises market-size tilapia in cages on the Volta River, and is opening ALS Academy for fish farming training. Partnership and investment enquiries welcome.",
   keywords: [
     "tilapia fingerlings Ghana",
     "fish farming Ghana",
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
   ],
   icons: { icon: "/logo.svg" },
   openGraph: {
-    title: "Aquatic Link Solutions, quality tilapia fingerlings from Akuse, Ghana",
+    title: "Aquatic Link Solutions, tilapia fingerlings from Akuse, Ghana",
     description:
-      "Quality tilapia fingerlings from our hatchery in Akuse, Eastern Region, cage grow-out on the Volta River and free fish farming training for women, persons with disabilities and farmers.",
+      "Tilapia fingerlings from our hatchery in Akuse, Eastern Region, cage grow-out on the Volta River, and ALS Academy training with a focus on women and persons with disabilities.",
     siteName: "Aquatic Link Solutions",
     type: "website",
   },
@@ -58,7 +58,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0F3D3E",
+  themeColor: "#0B3C5D",
 };
 
 export default function RootLayout({

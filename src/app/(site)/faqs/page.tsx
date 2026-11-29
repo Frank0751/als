@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FaqsView from "@/components/als/views/faqs-view";
+import CatalogGate from "@/components/als/catalog-gate";
 
 export const metadata: Metadata = {
   title: "Questions and answers",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <FaqsView />;
+  return (
+    <CatalogGate>
+      <FaqsView />
+    </CatalogGate>
+  );
 }

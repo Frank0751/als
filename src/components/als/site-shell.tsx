@@ -8,14 +8,13 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Menu, X, ShoppingBag, PackageSearch } from "lucide-react";
+import { Menu, X, ShoppingBag } from "lucide-react";
 import { useCart, useRoute, setRouterPush } from "@/lib/als/store";
 import { pathToView } from "@/lib/als/routes";
-import { waLink } from "@/lib/als/format";
+import { ALS, telHref, waHref } from "@/content/als";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { CatalogProvider, useCatalog } from "./catalog-context";
-import { CatalogSkeleton, Logo } from "./ui-bits";
+import { Logo } from "./ui-bits";
 
 const NAV = [
   { href: "/about", label: "About" },
@@ -29,8 +28,6 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-// Postal address supplied by ALS (CLAUDE.md section 1)
-const POSTAL = "P.O. Box 434, Akosombo, Eastern Region";
 
 function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -122,7 +119,8 @@ function Header() {
   const cart = useCart();
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const count = cart.items.reduce((s, i) => s + i.qty, 0);
+  // Number of lines in the list, not fish: one line can be 5,000 fingerlings
+  const count = cart.items.length;
 
   // Close the mobile menu whenever the page changes
   useEffect(() => setOpen(false), [pathname]);
@@ -182,7 +180,7 @@ function Header() {
               <span className="hidden sm:inline">Request list</span>
               {count > 0 && (
                 <span className="tnum absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-gold px-1 text-[11px] font-bold text-ink">
-                  {count > 999 ? "999+" : count}
+                  {count}
                 </span>
               )}
             </Link>
@@ -231,7 +229,7 @@ function Header() {
               href="/training/apply"
               className="flex min-h-12 items-center justify-center rounded bg-gold px-4 text-base font-semibold text-ink hover:bg-amber-400"
             >
-              Apply to train, free
+              ALS Academy: register interest
             </Link>
             <TextSizeControl tone="light" />
           </div>
@@ -252,11 +250,6 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
 }
 
 function Footer() {
-  const { content } = useCatalog();
-  const wa1 = content("contact.whatsapp_1");
-  const email = content("contact.email");
-  const location = content("contact.location");
-
   const heading = "font-serif text-base font-semibold text-sand";
 
   return (
@@ -269,8 +262,8 @@ function Footer() {
             farming training with a focus on women and persons with disabilities.
           </p>
           <address className="mt-4 text-sm not-italic leading-relaxed">
-            {location && <span className="block text-sand">{location}</span>}
-            <span className="block">{POSTAL}</span>
+            <span className="block text-sand">{ALS.location}</span>
+            <span className="block">{ALS.postal}</span>
           </address>
         </div>
         <div>
@@ -288,8 +281,8 @@ function Footer() {
           <h2 className={cn(heading, "text-left")}>Work with us</h2>
           <ul className="mt-3 space-y-1 text-sm">
             <FooterLink href="/partner">Partner and invest</FooterLink>
-            <FooterLink href="/training">Training programme</FooterLink>
-            <FooterLink href="/training/apply">Apply to train, free</FooterLink>
+            <FooterLink href="/training">ALS Academy</FooterLink>
+            <FooterLink href="/training/apply">Register for ALS Academy</FooterLink>
             <FooterLink href="/faqs">Questions and answers</FooterLink>
             <FooterLink href="/contact">Contact</FooterLink>
           </ul>
@@ -307,28 +300,27 @@ function Footer() {
       <div className="border-t border-teal-900">
         <div className="container-als flex flex-col gap-5 py-6 text-sm lg:flex-row lg:items-center lg:justify-between">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {wa1 && (
-              <li>
-                <a href={`tel:${wa1.replace(/\s+/g, "")}`} className="text-sand hover:underline">
-                  Call {wa1}
-                </a>
-              </li>
-            )}
-            {wa1 && (
-              <li>
-                <a href={waLink(wa1, "Hello Aquatic Link Solutions!")} target="_blank" rel="noreferrer" className="text-sand hover:underline">
-                  WhatsApp {wa1}
-                  <span className="sr-only"> (opens WhatsApp)</span>
-                </a>
-              </li>
-            )}
-            {email && (
-              <li>
-                <a href={`mailto:${email}`} className="break-all text-sand hover:underline">
-                  {email}
-                </a>
-              </li>
-            )}
+            <li>
+              <a href={telHref(ALS.phone)} className="text-sand hover:underline">
+                Call {ALS.phone}
+              </a>
+            </li>
+            <li>
+              <a href={telHref(ALS.phoneNorway)} className="text-sand hover:underline">
+                Norway {ALS.phoneNorway}
+              </a>
+            </li>
+            <li>
+              <a href={waHref(ALS.phone, "Hello Aquatic Link Solutions!")} target="_blank" rel="noreferrer" className="text-sand hover:underline">
+                WhatsApp {ALS.phone}
+                <span className="sr-only"> (opens WhatsApp)</span>
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${ALS.email}`} className="break-all text-sand hover:underline">
+                {ALS.email}
+              </a>
+            </li>
           </ul>
           <TextSizeControl tone="dark" />
         </div>
@@ -342,12 +334,9 @@ function Footer() {
 }
 
 function WhatsAppFloat() {
-  const { content } = useCatalog();
-  const wa1 = content("contact.whatsapp_1");
-  if (!wa1) return null;
   return (
     <a
-      href={waLink(wa1, "Hello Aquatic Link Solutions! I have a question.")}
+      href={waHref(ALS.phone, "Hello Aquatic Link Solutions! I have a question.")}
       target="_blank"
       rel="noreferrer"
       className="no-print wa-green fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] right-[calc(1rem_+_env(safe-area-inset-right))] z-40 inline-flex h-14 w-14 items-center justify-center rounded-full text-white shadow-md"
@@ -358,25 +347,6 @@ function WhatsAppFloat() {
       </svg>
     </a>
   );
-}
-
-// Waits for the shared catalog (site content, products) before showing a
-// page, with a designed loading state and a recoverable error state.
-function CatalogGate({ children }: { children: React.ReactNode }) {
-  const { catalog, error } = useCatalog();
-  if (!catalog && !error) return <CatalogSkeleton />;
-  if (error && !catalog)
-    return (
-      <div className="container-als max-w-md py-20 text-center">
-        <PackageSearch className="mx-auto h-10 w-10 text-volta" aria-hidden="true" />
-        <p className="mt-4 text-center font-semibold">The site could not load.</p>
-        <p className="mt-1 text-center text-sm text-ink-muted">{error}</p>
-        <Button variant="outline" className="mt-6 rounded border-volta text-volta hover:bg-teal-50" onClick={() => window.location.reload()}>
-          Reload the page
-        </Button>
-      </div>
-    );
-  return <>{children}</>;
 }
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
@@ -395,7 +365,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <CatalogProvider>
+    <>
       <Suspense fallback={null}>
         <RouteBridge />
       </Suspense>
@@ -408,11 +378,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         </a>
         <Header />
         <main id="main-content" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
-          <CatalogGate>{children}</CatalogGate>
+          {children}
         </main>
         <Footer />
         <WhatsAppFloat />
       </div>
-    </CatalogProvider>
+    </>
   );
 }

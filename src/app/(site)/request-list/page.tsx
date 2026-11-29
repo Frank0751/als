@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RequestListView from "@/components/als/views/cart-view";
+import CatalogGate from "@/components/als/catalog-gate";
 
 export const metadata: Metadata = {
   title: "Your request list",
@@ -8,5 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <RequestListView />;
+  return (
+    <CatalogGate>
+      <RequestListView />
+    </CatalogGate>
+  );
 }
