@@ -19,23 +19,23 @@ import OrdersTab from "./dashboard/orders-tab";
 import ApplicationsTab from "./dashboard/applications-tab";
 import ProductsTab from "./dashboard/products-tab";
 import CalendarTab from "./dashboard/calendar-tab";
-import TrainingTab from "./dashboard/training-tab";
+import SessionsTab from "./dashboard/sessions-tab";
 import ReportsTab from "./dashboard/reports-tab";
 import SettingsTab from "./dashboard/settings-tab";
 import StaffTab from "./dashboard/staff-tab";
 import AuditTab from "./dashboard/audit-tab";
 import EmailsTab from "./dashboard/emails-tab";
 
-type TabId = "applications" | "orders" | "products" | "calendar" | "training" | "reports" | "emails" | "settings" | "staff" | "audit";
+type TabId = "applications" | "orders" | "products" | "calendar" | "sessions" | "reports" | "emails" | "settings" | "staff" | "audit";
 
 const TABS: { id: TabId; label: string; icon: typeof ClipboardList; minRole: string }[] = [
-  { id: "applications", label: "Training applications", icon: GraduationCap, minRole: "STAFF" },
+  { id: "applications", label: "Academy applications", icon: GraduationCap, minRole: "STAFF" },
   { id: "orders", label: "Orders & payments", icon: ClipboardList, minRole: "STAFF" },
   { id: "products", label: "Stock & prices", icon: Package, minRole: "MANAGER" },
   { id: "calendar", label: "Collection dates", icon: CalendarDays, minRole: "MANAGER" },
-  { id: "training", label: "Training calendar", icon: GraduationCap, minRole: "STAFF" },
+  { id: "sessions", label: "On-farm sessions", icon: CalendarDays, minRole: "STAFF" },
   { id: "reports", label: "Sales reports", icon: BarChart3, minRole: "STAFF" },
-  { id: "emails", label: "Order emails", icon: Mail, minRole: "STAFF" },
+  { id: "emails", label: "Emails sent", icon: Mail, minRole: "STAFF" },
   { id: "settings", label: "Content & areas", icon: Settings2, minRole: "MANAGER" },
   { id: "staff", label: "Staff logins", icon: Users, minRole: "OWNER" },
   { id: "audit", label: "Who changed what", icon: History, minRole: "MANAGER" },
@@ -152,7 +152,7 @@ export default function DashboardView() {
           {active === "orders" && <OrdersTab />}
           {active === "products" && <ProductsTab />}
           {active === "calendar" && <CalendarTab />}
-          {active === "training" && <TrainingTab />}
+          {active === "sessions" && <SessionsTab />}
           {active === "reports" && <ReportsTab />}
           {active === "emails" && <EmailsTab />}
           {active === "settings" && <SettingsTab />}

@@ -48,6 +48,7 @@ async function main() {
 
   // ---------- clean slate ----------
   await db.emailLog.deleteMany();
+  await db.farmSession.deleteMany();
   await db.auditLog.deleteMany();
   await db.proofFile.deleteMany();
   await db.orderEvent.deleteMany();
