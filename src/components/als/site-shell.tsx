@@ -256,7 +256,7 @@ function Footer() {
     <footer className="surface-dark no-print mt-auto bg-volta-night text-teal-100">
       <div className="container-als grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Logo light />
+          <Logo full size={104} />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
             Tilapia fingerlings from our hatchery in Akuse, grow-out in cages on the Volta River, and free fish
             farming training with a focus on women and persons with disabilities.

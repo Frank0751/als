@@ -29,7 +29,7 @@ const FORMATS = [
 export default function TrainingPage() {
   return (
     <>
-      <PageHeader title={ACADEMY.name} intro={`${ACADEMY.title}, for women, persons with disabilities and everyone who wants to farm fish.`}>
+      <PageHeader title={ACADEMY.name} intro={`${ACADEMY.title}, for women, persons with disabilities and everyone who wants to farm fish. ${ACADEMY.free}`}>
         <p className="mt-6 text-center">
           <span className="inline-block rounded-sm border border-volta px-3 py-1 text-base font-semibold text-volta">
             {ACADEMY.status}
@@ -88,10 +88,7 @@ export default function TrainingPage() {
           ))}
         </dl>
         <div className="mx-auto mt-10 max-w-3xl text-base">
-          <ToConfirm block>
-            whether training is free for every participant, the first on-farm session dates, and the outline of the first
-            online course
-          </ToConfirm>
+          <ToConfirm block>the first on-farm session dates and the outline of the first online course</ToConfirm>
         </div>
       </Section>
 
@@ -108,7 +105,7 @@ export default function TrainingPage() {
         <SectionHeading
           id="interest"
           title="Be first to hear when enrolment opens"
-          lead={`${ACADEMY.announce} Register your interest now and we will contact you.`}
+          lead={`${ACADEMY.announce} Training is free. Register your interest now and we will contact you.`}
         />
         <div className="flex flex-wrap justify-center gap-3">
           <ButtonLink href="/training/apply">Register your interest</ButtonLink>
