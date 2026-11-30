@@ -10,6 +10,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import { randomBytes, scryptSync } from "crypto";
+import { POSTS } from "../src/content/posts";
 
 const db = new PrismaClient();
 
@@ -103,6 +104,7 @@ async function main() {
   await db.trainingApplication.deleteMany();
   await db.farmSession.deleteMany();
   await db.siteContent.deleteMany();
+  await db.post.deleteMany();
   await db.staff.deleteMany();
 
   for (const [i, f] of FINGERLINGS.entries()) {
@@ -144,6 +146,17 @@ async function main() {
     });
   }
 
+  // Blog posts supplied by ALS (src/content/posts.ts)
+  for (const p of POSTS) {
+    await db.post.create({
+      data: {
+        slug: p.slug, title: p.title, excerpt: p.excerpt, body: p.body, coverUrl: p.coverUrl, coverAlt: p.coverAlt,
+        category: p.category, tags: p.tags.join(","), author: p.author, seoTitle: p.seoTitle ?? null,
+        seoDescription: p.seoDescription ?? null, status: "PUBLISHED", publishAt: new Date(p.publishAt),
+      },
+    });
+  }
+
   // Demo staff for development and previews only. Replace with real accounts
   // (Supabase Auth) before launch.
   for (const s of [
@@ -154,7 +167,7 @@ async function main() {
     await db.staff.create({ data: { ...s, passwordHash: hashSecret("als2026") } });
   }
 
-  console.log(`Seeded ${FINGERLINGS.length} fingerling sizes, ${MARKET.length} marketplace items and 3 demo staff logins.`);
+  console.log(`Seeded ${FINGERLINGS.length} fingerling sizes, ${MARKET.length} marketplace items, ${POSTS.length} blog post(s) and 3 demo staff logins.`);
 }
 
 main()

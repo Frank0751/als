@@ -80,6 +80,11 @@ export default function OperationsPage() {
             <p className="mt-4 text-lg leading-relaxed">
               In cages on the Volta, we raise tilapia from fingerling to market size.
             </p>
+            <p className="mt-4">
+              <TextLink href="/blog/tilapia-cage-farming-in-ghana" standalone>
+                How tilapia cage farming works
+              </TextLink>
+            </p>
             <div className="mt-5 text-base">
               <ToConfirm block>
                 where the cages are, how many there are, how long a cycle takes and who buys the market-size fish
