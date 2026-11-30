@@ -30,8 +30,11 @@ export const ALS = {
   /** "About 70% of its clients are women." */
   womenClientsPercent: 70,
   trainingTarget: { people: 1000, years: 4 },
+  // Mission, vision and values in ALS's own words (supplied 30 Nov 2026)
   mission:
-    "To supply quality stocking materials, promote sustainable fish farming, and contribute to the growth of Ghana's aquaculture industry.",
+    "Producing quality tilapia fingerlings and market-ready fish through responsible aquaculture, while creating opportunities for inclusive economic development.",
+  vision: "To become a leading and trusted aquaculture enterprise in Ghana and beyond.",
+  values: ["Quality", "Sustainability", "Innovation", "Inclusion", "Integrity", "Community"],
 } as const;
 
 // Leadership, supplied by James Opoku Agyemang on 29 Nov 2026. Lightly edited
