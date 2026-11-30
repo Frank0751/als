@@ -114,7 +114,7 @@ export default function EnquiryForm({ kind }: { kind: Kind }) {
           <div className="flex flex-wrap gap-2">
             {PARTNER_TYPES.map((t) => (
               <label key={t} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-line px-3 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-                <input type="radio" name={`${p}-type`} value={t} checked={form.topic === t} onChange={() => set("topic", t)} className="accent-[#0B3C5D]" />
+                <input type="radio" name={`${p}-type`} value={t} checked={form.topic === t} onChange={() => set("topic", t)} className="accent-[#0047AB]" />
                 {t}
               </label>
             ))}
@@ -144,7 +144,7 @@ export default function EnquiryForm({ kind }: { kind: Kind }) {
         </p>
       )}
       <div>
-        <Button type="submit" disabled={busy} className="h-12 rounded bg-gold px-6 text-base font-semibold text-ink hover:bg-amber-400">
+        <Button type="submit" disabled={busy} className="h-12 rounded bg-action px-6 text-base font-semibold text-white hover:bg-action-hover">
           {busy ? "Sending" : partner ? "Send enquiry" : "Send message"}
         </Button>
       </div>

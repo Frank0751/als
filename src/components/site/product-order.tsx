@@ -111,7 +111,7 @@ export default function ProductOrder({ product }: { product: ProductDTO }) {
       {inList && (
         <p className="mt-3 text-base">
           In your request list.{" "}
-          <Link href="/request-list" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+          <Link href="/request-list" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
             Review and send
           </Link>
         </p>

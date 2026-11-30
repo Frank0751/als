@@ -142,7 +142,7 @@ export default function HomePage() {
           <p className="mt-4 text-lg leading-relaxed">
             Our target is to train more than {ALS.trainingTarget.people.toLocaleString("en-GB")} people in{" "}
             {ALS.trainingTarget.years} years.{" "}
-            <Link href="/impact" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+            <Link href="/impact" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
               Progress so far
             </Link>
           </p>
@@ -164,7 +164,7 @@ export default function HomePage() {
         />
         <ul className="mx-auto flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-3 text-lg text-sand">
           {PARTNER_TYPES.map((t) => (
-            <li key={t} className="border-b border-gold-soft/60 pb-1">
+            <li key={t} className="border-b border-sky/60 pb-1">
               {t}
             </li>
           ))}

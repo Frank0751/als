@@ -100,8 +100,8 @@ function TextSizeControl({ tone }: { tone: "light" | "dark" }) {
             "inline-flex h-11 min-w-11 items-center justify-center rounded border px-2 font-semibold",
             tone === "dark"
               ? size === s.value
-                ? "border-gold-soft bg-gold-soft text-volta-night"
-                : "border-teal-700 text-sand hover:border-gold-soft"
+                ? "border-sky bg-sky text-volta-night"
+                : "border-teal-700 text-sand hover:border-sky"
               : size === s.value
                 ? "border-volta bg-volta text-sand"
                 : "border-line text-ink hover:border-volta"
@@ -164,7 +164,7 @@ function Header() {
                 className={cn(
                   "relative px-2.5 py-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors",
                   "after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:transition-colors",
-                  current ? "text-volta after:bg-gold" : "text-ink-muted hover:text-volta after:bg-transparent"
+                  current ? "text-volta after:bg-action" : "text-white-muted hover:text-volta after:bg-transparent"
                 )}
               >
                 {n.label}
@@ -183,7 +183,7 @@ function Header() {
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Request list</span>
               {count > 0 && (
-                <span className="tnum absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-gold px-1 text-[11px] font-bold text-ink">
+                <span className="tnum absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded bg-action px-1 text-[11px] font-bold text-white">
                   {count}
                 </span>
               )}
@@ -219,7 +219,7 @@ function Header() {
                     aria-current={current ? "page" : undefined}
                     className={cn(
                       "flex min-h-12 items-center border-l-2 px-3 text-base font-medium",
-                      current ? "border-gold bg-paper text-volta" : "border-transparent text-ink"
+                      current ? "border-action bg-paper text-volta" : "border-transparent text-ink"
                     )}
                   >
                     {n.label}
@@ -231,7 +231,7 @@ function Header() {
           <div className="container-als space-y-4 border-t border-line py-4">
             <Link
               href="/training/apply"
-              className="flex min-h-12 items-center justify-center rounded bg-gold px-4 text-base font-semibold text-ink hover:bg-amber-400"
+              className="flex min-h-12 items-center justify-center rounded bg-action px-4 text-base font-semibold text-white hover:bg-action-hover"
             >
               ALS Academy: register interest
             </Link>
@@ -376,7 +376,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-dvh flex-col">
         <a
           href="#main-content"
-          className="no-print sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-gold focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink"
+          className="no-print sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-action focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to content
         </a>

@@ -76,9 +76,9 @@ export function PageHeader({ title, intro, children }: { title: React.ReactNode;
 type ButtonVariant = "primary" | "secondary" | "on-dark" | "whatsapp";
 
 const buttonClass: Record<ButtonVariant, string> = {
-  primary: "bg-gold text-ink hover:bg-amber-400",
+  primary: "bg-action text-white hover:bg-action-hover",
   secondary: "border border-volta text-volta hover:bg-teal-50",
-  "on-dark": "border border-gold-soft text-sand hover:bg-teal-900",
+  "on-dark": "border border-sky text-sand hover:bg-teal-900",
   whatsapp: "wa-green text-white",
 };
 
@@ -134,7 +134,7 @@ export function TextLink({
   children: React.ReactNode;
 }) {
   const cls = cn(
-    "font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4 hover:decoration-volta",
+    "font-semibold text-volta underline decoration-action decoration-2 underline-offset-4 hover:decoration-volta",
     standalone && "inline-flex min-h-11 items-center text-lg",
     className
   );

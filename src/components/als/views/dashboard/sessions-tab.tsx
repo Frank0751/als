@@ -305,7 +305,7 @@ export default function SessionsTab() {
             <SessionFields idPrefix="new" form={form} setForm={setForm} />
           </div>
           {formError && <p role="alert" className="mt-3 text-sm font-medium text-red-800">{formError}</p>}
-          <Button type="submit" className="mt-4 min-h-11 rounded bg-gold px-5 font-semibold text-ink hover:bg-gold/90" disabled={creating}>
+          <Button type="submit" className="mt-4 min-h-11 rounded bg-action px-5 font-semibold text-white hover:bg-action/90" disabled={creating}>
             {creating ? "Opening date" : "Open this date"}
           </Button>
         </form>

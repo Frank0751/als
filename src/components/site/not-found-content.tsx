@@ -30,7 +30,7 @@ export default function NotFoundContent() {
       </ul>
       <p className="mx-auto mt-8 max-w-xl text-center text-lg">
         Or ask us on WhatsApp:{" "}
-        <a href={waHref(ALS.phone, "Hello ALS, I am looking for something on your website.")} className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+        <a href={waHref(ALS.phone, "Hello ALS, I am looking for something on your website.")} className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
           {ALS.phone}
         </a>
       </p>

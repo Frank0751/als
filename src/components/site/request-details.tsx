@@ -32,11 +32,11 @@ export default function RequestDetails() {
       <div className="mx-auto max-w-xl text-center">
         <p className="text-center text-xl">Your request list is empty.</p>
         <p className="mt-6 text-center">
-          <Link href="/fingerlings" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+          <Link href="/fingerlings" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
             Choose fingerlings
           </Link>{" "}
           or{" "}
-          <Link href="/marketplace" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+          <Link href="/marketplace" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
             browse the marketplace
           </Link>
           .
@@ -95,7 +95,7 @@ export default function RequestDetails() {
             ["DELIVERY", "Delivery, ALS will confirm the cost"],
           ] as const).map(([v, label]) => (
             <label key={v} className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-line bg-paper px-4 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-              <input type="radio" name="fulfilment" checked={draft.fulfilment === v} onChange={() => set({ fulfilment: v })} className="size-5 accent-[#0B3C5D]" />
+              <input type="radio" name="fulfilment" checked={draft.fulfilment === v} onChange={() => set({ fulfilment: v })} className="size-5 accent-[#0047AB]" />
               {label}
             </label>
           ))}
@@ -150,7 +150,7 @@ export default function RequestDetails() {
           <strong>{ghs(subtotal())}</strong>
         </p>
         <p className="mt-4">
-          <Link href="/request-list" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+          <Link href="/request-list" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
             Change the list
           </Link>
         </p>

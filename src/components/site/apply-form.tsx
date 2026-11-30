@@ -160,7 +160,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
         <div className="grid gap-2">
           {EXPERIENCE.map(([v, hint]) => (
             <label key={v} className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-line bg-paper px-4 py-2 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-              <input type="radio" name="experience" required value={v} checked={f.experience === v} onChange={() => set("experience", v)} className="size-5 accent-[#0B3C5D]" />
+              <input type="radio" name="experience" required value={v} checked={f.experience === v} onChange={() => set("experience", v)} className="size-5 accent-[#0047AB]" />
               <span><span className="font-semibold">{v}</span> <span className="text-ink-muted">{hint}</span></span>
             </label>
           ))}
@@ -172,7 +172,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
         <div className="grid gap-2">
           {FORMATS.map(([v, label, hint]) => (
             <label key={v} className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-line bg-paper px-4 py-2 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-              <input type="radio" name="format" required value={v} checked={f.format === v} onChange={() => set("format", v)} className="size-5 accent-[#0B3C5D]" />
+              <input type="radio" name="format" required value={v} checked={f.format === v} onChange={() => set("format", v)} className="size-5 accent-[#0047AB]" />
               <span><span className="font-semibold">{label}</span> {hint && <span className="text-ink-muted">{hint}</span>}</span>
             </label>
           ))}
@@ -190,7 +190,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
                     key={s.id}
                     className={`flex min-h-12 items-center gap-3 rounded border px-4 py-2 ${s.full ? "cursor-not-allowed border-line text-ink-muted" : "cursor-pointer border-line bg-paper has-[:checked]:border-volta has-[:checked]:bg-teal-50"}`}
                   >
-                    <input type="radio" name="session" value={s.id} disabled={s.full} checked={f.sessionId === s.id} onChange={() => set("sessionId", s.id)} className="size-5 accent-[#0B3C5D]" />
+                    <input type="radio" name="session" value={s.id} disabled={s.full} checked={f.sessionId === s.id} onChange={() => set("sessionId", s.id)} className="size-5 accent-[#0047AB]" />
                     <span>
                       <span className="font-semibold">{s.label}</span>, {s.location}
                       <span className="block text-sm">{s.full ? "Full" : `${s.seatsLeft} ${s.seatsLeft === 1 ? "place" : "places"} left`}</span>
@@ -198,7 +198,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
                   </label>
                 ))}
                 <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded border border-line bg-paper px-4 py-2 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-                  <input type="radio" name="session" value="" checked={f.sessionId === ""} onChange={() => set("sessionId", "")} className="size-5 accent-[#0B3C5D]" />
+                  <input type="radio" name="session" value="" checked={f.sessionId === ""} onChange={() => set("sessionId", "")} className="size-5 accent-[#0047AB]" />
                   <span className="font-semibold">Any date, or I will decide later</span>
                 </label>
               </div>
@@ -234,7 +234,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="a-dis-q">
             {([["", "Skip"], ["no", "No"], ["yes", "Yes"]] as const).map(([v, label]) => (
               <label key={label} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded border border-line px-4 has-[:checked]:border-volta has-[:checked]:bg-teal-50">
-                <input type="radio" name="disability" checked={f.disabilityAnswer === v} onChange={() => set("disabilityAnswer", v)} className="size-5 accent-[#0B3C5D]" />
+                <input type="radio" name="disability" checked={f.disabilityAnswer === v} onChange={() => set("disabilityAnswer", v)} className="size-5 accent-[#0047AB]" />
                 {label}
               </label>
             ))}
@@ -249,7 +249,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
       </fieldset>
 
       <label className="flex cursor-pointer items-start gap-3 text-base leading-relaxed">
-        <input type="checkbox" required checked={f.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#0B3C5D]" />
+        <input type="checkbox" required checked={f.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 size-5 shrink-0 accent-[#0047AB]" />
         <span>
           I agree that ALS may keep my details to review my application and contact me about ALS Academy, as described in
           the <Link href="/privacy" className="font-semibold text-volta underline underline-offset-4">privacy policy</Link>.
@@ -264,7 +264,7 @@ export default function ApplyForm({ sessions, alsPhone }: { sessions: SessionOpt
           {error}
         </p>
       )}
-      <Button type="submit" disabled={busy} className="h-12 w-full rounded bg-gold px-8 text-base font-semibold text-ink hover:bg-amber-400 sm:w-auto">
+      <Button type="submit" disabled={busy} className="h-12 w-full rounded bg-action px-8 text-base font-semibold text-white hover:bg-action-hover sm:w-auto">
         {busy ? "Sending" : "Register for ALS Academy"}
       </Button>
     </form>

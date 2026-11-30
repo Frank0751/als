@@ -22,7 +22,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-12 items-center rounded bg-gold px-6 text-base font-semibold text-ink hover:bg-amber-400"
+          className="inline-flex min-h-12 items-center rounded bg-action px-6 text-base font-semibold text-white hover:bg-action-hover"
         >
           Try again
         </button>

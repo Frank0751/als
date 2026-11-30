@@ -20,7 +20,7 @@ export default function RequestList() {
         <p className="text-center text-xl">Your request list is empty.</p>
         <p className="mt-3 text-center text-lg">Choose fingerlings or equipment, then come back here to send your request.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/fingerlings" className="inline-flex min-h-12 items-center rounded bg-gold px-6 text-base font-semibold text-ink hover:bg-amber-400">
+          <Link href="/fingerlings" className="inline-flex min-h-12 items-center rounded bg-action px-6 text-base font-semibold text-white hover:bg-action-hover">
             Fingerlings
           </Link>
           <Link href="/marketplace" className="inline-flex min-h-12 items-center rounded border border-volta px-6 text-base font-semibold text-volta hover:bg-teal-50">
@@ -83,7 +83,7 @@ export default function RequestList() {
         <Link href="/marketplace" className="inline-flex min-h-12 items-center rounded border border-volta px-6 text-base font-semibold text-volta hover:bg-teal-50">
           Add more items
         </Link>
-        <Link href="/request-list/details" className="inline-flex min-h-12 items-center rounded bg-gold px-6 text-base font-semibold text-ink hover:bg-amber-400">
+        <Link href="/request-list/details" className="inline-flex min-h-12 items-center rounded bg-action px-6 text-base font-semibold text-white hover:bg-action-hover">
           Continue
         </Link>
       </div>

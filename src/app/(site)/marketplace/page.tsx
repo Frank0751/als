@@ -88,7 +88,7 @@ export default async function MarketplacePage({
           <div className="mx-auto mt-8 max-w-xl text-center text-lg">
             <p className="text-center">Nothing matches that search.</p>
             <p className="mt-3 text-center">
-              <Link href="/marketplace" className="font-semibold text-volta underline decoration-gold decoration-2 underline-offset-4">
+              <Link href="/marketplace" className="font-semibold text-volta underline decoration-action decoration-2 underline-offset-4">
                 Show all items
               </Link>{" "}
               or ask us on WhatsApp on {ALS.phone}.
