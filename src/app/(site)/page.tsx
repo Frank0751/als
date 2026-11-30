@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ACADEMY, ALS, PHOTOS } from "@/content/als";
 import { ButtonLink, Photo, Section, SectionHeading, TextLink } from "@/components/site/primitives";
 import { Split, SplitTitle } from "@/components/site/split";
@@ -8,8 +9,24 @@ import { getPublishedPosts, postDate } from "@/lib/als/posts";
 // deciding in 30 seconds whether ALS is serious, and a farmer on a phone
 // looking for fingerlings or training. Investors and partners come first.
 // Latest blog posts join this page once the blog has posts (M4).
+//
+// Hero redesign (30 Nov 2026), based on Frank's reference shots: a full-bleed
+// underwater photo, one giant headline word with a tilapia breaking through
+// it, and a white facts card overlapping the bottom edge. The facts on the
+// card are the three numbers ALS has confirmed (see src/content/als.ts).
 
 const PARTNER_TYPES = ["Investors", "Development partners", "NGOs", "Buyers", "Research institutions"];
+
+// The facts card reads from the one place ALS numbers live, so updates stay
+// in sync everywhere on the site.
+const HERO_FACTS = [
+  { value: `${ALS.yearsInBusiness}+`, label: "years producing fingerlings" },
+  { value: `${ALS.womenClientsPercent}%`, label: "of our clients are women" },
+  {
+    value: `${ALS.trainingTarget.people.toLocaleString("en-GB")}+`,
+    label: `people to train in ${ALS.trainingTarget.years} years, free of charge`,
+  },
+];
 
 // The latest posts change when ALS publishes, so render per request.
 export const dynamic = "force-dynamic";
@@ -18,47 +35,96 @@ export default async function HomePage() {
   const latest = await getPublishedPosts({ take: 3 });
   return (
     <>
-      <header className="container-als pb-10 pt-12 sm:pb-14 sm:pt-20">
-        <h1 className="mx-auto max-w-4xl text-4xl leading-[1.08] text-volta sm:text-6xl">
-          Tilapia fingerlings from Akuse, raised for farmers across Ghana
-        </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-relaxed text-ink-muted sm:text-xl">
-          {ALS.name} breeds tilapia fingerlings for fish farmers, grows tilapia to market size in cages on the
-          Volta River, and is opening ALS Academy to train people in fish farming, free of charge.
-        </p>
-        <div className="mt-8 flex justify-center">
-          <ButtonLink href="/partner">Partner with ALS</ButtonLink>
+      {/* Hero. One photo, one giant word, two paths: partner (investor) or
+          fingerlings (farmer). The scrim is flat, not a gradient — it exists
+          for AA contrast over the photo, not as decoration. */}
+      <header className="relative isolate overflow-hidden bg-volta-night text-white">
+        <Image
+          src="/images/hero-underwater.jpg"
+          alt=""
+          width={2400}
+          height={1600}
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-volta-night/60" />
+
+        <div className="container-als pb-24 pt-16 text-center sm:pb-32 sm:pt-24">
+          <h1 className="mx-auto max-w-5xl">
+            <span className="block text-7xl font-semibold leading-[0.95] tracking-tight sm:text-8xl lg:text-[8.5rem]">
+              Tilapia
+            </span>
+            <span className="mt-4 block text-2xl font-medium leading-snug text-sky sm:mt-5 sm:text-3xl lg:text-4xl">
+              fingerlings from Akuse, raised for farmers across Ghana
+            </span>
+          </h1>
+
+          {/* The fish breaks through the headline, as in the reference shots.
+              Decorative: the h1 already names it, so alt stays empty. */}
+          <Image
+            src="/images/tilapia-cutout.png"
+            alt=""
+            width={866}
+            height={468}
+            priority
+            sizes="(min-width: 1024px) 420px, 260px"
+            className="mx-auto -mt-1 w-[240px] drop-shadow-[0_18px_28px_rgba(6,12,30,0.45)] sm:-mt-4 sm:w-[320px] lg:-mt-5 lg:w-[420px]"
+          />
+
+          <p className="mx-auto mt-4 max-w-2xl text-center text-lg leading-relaxed text-teal-100 sm:mt-2 sm:text-xl">
+            {ALS.name} breeds tilapia fingerlings for fish farmers, grows tilapia to market size in cages on the
+            Volta River, and is opening ALS Academy to train people in fish farming, free of charge.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/partner">Partner with ALS</ButtonLink>
+            <ButtonLink href="/fingerlings" variant="on-dark">
+              Fingerling availability
+            </ButtonLink>
+          </div>
         </div>
-        <p className="mt-6 text-center text-base leading-relaxed text-ink">
-          Farming fish? <TextLink href="/fingerlings">See fingerling availability</TextLink>.{" "}
-          <span className="whitespace-nowrap">
-            Want to learn? <TextLink href="/training">About ALS Academy</TextLink>.
+
+        {/* Stand-in marker, same pattern as the Photo primitive. The credit
+            stays until ALS supplies its own underwater photo. */}
+        <p className="absolute bottom-3 left-4 text-xs text-sky/80 sm:left-6">
+          Photo: Sebastian Pena Lambarri (Unsplash)
+          <span className="ml-2 hidden rounded-sm bg-paper/95 px-1.5 py-0.5 font-medium text-gold-ink sm:inline">
+            [TO CONFIRM: replace with ALS photo]
           </span>
         </p>
       </header>
 
-      <div className="container-als">
-        <Photo
-          {...PHOTOS.women}
-          alt="Women fish farmers holding a net of tilapia at the water's edge"
-          placeholder="women farmers at work"
-          priority
-          sizes="(min-width: 1152px) 1152px, 100vw"
-          className="aspect-[4/3] sm:aspect-[21/9]"
-        />
+      {/* Facts card, overlapping the hero edge as in the FishNation shot.
+          Three confirmed numbers, nothing invented. Pulled up with a negative
+          margin; the page rhythm below is unchanged. */}
+      <div className="container-als relative z-10 -mt-14 sm:-mt-20">
+        <dl className="mx-auto grid max-w-4xl grid-cols-1 gap-6 rounded border border-line bg-white px-6 py-7 shadow-[0_16px_40px_rgba(16,28,61,0.16)] sm:grid-cols-3 sm:gap-4 sm:px-10 sm:py-8">
+          {HERO_FACTS.map((fact) => (
+            <div key={fact.label} className="text-center sm:border-l sm:border-line sm:first:border-l-0 sm:px-2">
+              <dd className="tnum text-4xl font-semibold leading-none text-volta sm:text-[2.75rem]">{fact.value}</dd>
+              <dt className="mt-2 text-base leading-snug text-ink-muted">{fact.label}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* One strong figure, supplied by ALS */}
+      {/* Track record. The giant 17+ figure moved into the hero facts card,
+          so this section carries the story and the women-farmers photo. */}
       <section aria-labelledby="track-record" className="section-y">
-        <div className="container-als grid items-center gap-8 lg:grid-cols-12">
-          <p className="tnum text-center font-serif text-[6.5rem] font-semibold leading-none text-volta sm:text-[9rem] lg:col-span-5">
-            {ALS.yearsInBusiness}+
-            <span className="mt-3 block font-sans text-lg font-semibold tracking-normal text-ink-muted sm:text-xl">
-              years producing fingerlings
-            </span>
-          </p>
-          <div className="lg:col-span-7">
-            <h2 id="track-record" className="text-3xl leading-tight text-volta sm:text-4xl lg:text-left">
+        <div className="container-als">
+          <Split
+            media={
+              <Photo
+                {...PHOTOS.women}
+                alt="Women fish farmers holding a net of tilapia at the water's edge"
+                placeholder="women farmers at work"
+                sizes="(min-width: 1024px) 640px, 100vw"
+                className="aspect-[3/2]"
+              />
+            }
+          >
+            <h2 id="track-record" className="text-left text-3xl leading-tight text-volta sm:text-4xl">
               A farm that grows by recommendation
             </h2>
             <p className="mt-5 text-lg leading-relaxed">
@@ -69,7 +135,12 @@ export default async function HomePage() {
               Demand for our fingerlings is already higher than we can supply, so orders are scheduled by production
               cycle. Growing that supply is the work we are inviting partners into.
             </p>
-          </div>
+            <p className="mt-6">
+              <TextLink href="/about" standalone>
+                More about ALS
+              </TextLink>
+            </p>
+          </Split>
         </div>
       </section>
 
