@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ACADEMY, ALS, PHOTOS } from "@/content/als";
 import { ButtonLink, Photo, Section, SectionHeading, TextLink } from "@/components/site/primitives";
 import { Split, SplitTitle } from "@/components/site/split";
+import { getPublishedPosts, postDate } from "@/lib/als/posts";
 
 // Home (CLAUDE.md section 3). Written for two readers at once: an investor
 // deciding in 30 seconds whether ALS is serious, and a farmer on a phone
@@ -10,7 +11,11 @@ import { Split, SplitTitle } from "@/components/site/split";
 
 const PARTNER_TYPES = ["Investors", "Development partners", "NGOs", "Buyers", "Research institutions"];
 
-export default function HomePage() {
+// The latest posts change when ALS publishes, so render per request.
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const latest = await getPublishedPosts({ take: 3 });
   return (
     <>
       <header className="container-als pb-10 pt-12 sm:pb-14 sm:pt-20">
@@ -154,6 +159,29 @@ export default function HomePage() {
           </div>
         </Split>
       </Section>
+
+      {latest.length > 0 && (
+        <Section tone="paper" labelledBy="latest">
+          <SectionHeading id="latest" title="From the blog" />
+          <ul className="mx-auto max-w-3xl divide-y divide-line border-y border-line">
+            {latest.map((p) => (
+              <li key={p.id} className="py-6">
+                <p className="text-base font-semibold text-sea">{p.category}</p>
+                <Link href={`/blog/${p.slug}`} className="mt-1 block text-2xl font-semibold leading-snug text-volta hover:underline">
+                  {p.title}
+                </Link>
+                <p className="mt-2 text-lg leading-relaxed">{p.excerpt}</p>
+                <p className="mt-2 text-base text-ink-muted">{postDate(p.publishAt)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center">
+            <TextLink href="/blog" standalone>
+              All articles
+            </TextLink>
+          </p>
+        </Section>
+      )}
 
       <Section tone="volta" labelledBy="partners">
         <SectionHeading

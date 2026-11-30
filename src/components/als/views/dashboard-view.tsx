@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useStaff, useRoute, type StaffDTO } from "@/lib/als/store";
-import { api } from "@/lib/als/api";
+import { api, setStaffSessionExpiredHandler } from "@/lib/als/api";
 import { Logo } from "../ui-bits";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +13,7 @@ import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
   ClipboardList, Package, CalendarDays, GraduationCap, Users,
-  History, Mail, LogOut, ShieldCheck,
+  History, Mail, LogOut, ShieldCheck, Newspaper,
 } from "lucide-react";
 import OrdersTab from "./dashboard/orders-tab";
 import ApplicationsTab from "./dashboard/applications-tab";
@@ -23,8 +23,9 @@ import SessionsTab from "./dashboard/sessions-tab";
 import StaffTab from "./dashboard/staff-tab";
 import AuditTab from "./dashboard/audit-tab";
 import EmailsTab from "./dashboard/emails-tab";
+import BlogTab from "./dashboard/blog-tab";
 
-type TabId = "applications" | "sessions" | "orders" | "requests" | "products" | "emails" | "staff" | "audit";
+type TabId = "applications" | "sessions" | "orders" | "requests" | "products" | "blog" | "emails" | "staff" | "audit";
 
 const TABS: { id: TabId; label: string; icon: typeof ClipboardList; minRole: string }[] = [
   { id: "applications", label: "Academy applications", icon: GraduationCap, minRole: "STAFF" },
@@ -32,6 +33,7 @@ const TABS: { id: TabId; label: string; icon: typeof ClipboardList; minRole: str
   { id: "orders", label: "Order requests", icon: ClipboardList, minRole: "STAFF" },
   { id: "requests", label: "Notify me and quotes", icon: ClipboardList, minRole: "STAFF" },
   { id: "products", label: "Products and fingerlings", icon: Package, minRole: "STAFF" },
+  { id: "blog", label: "Blog", icon: Newspaper, minRole: "STAFF" },
   { id: "emails", label: "Emails sent", icon: Mail, minRole: "STAFF" },
   { id: "staff", label: "Staff logins", icon: Users, minRole: "OWNER" },
   { id: "audit", label: "Who changed what", icon: History, minRole: "MANAGER" },
@@ -89,6 +91,13 @@ export default function DashboardView() {
   const { navigate } = useRoute();
   const [tab, setTab] = useState<TabId>("applications");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // A rejected session (expired, or the database was reset) signs the person
+  // out so they see the sign-in screen, not "please sign in" errors in a tab.
+  useEffect(() => {
+    setStaffSessionExpiredHandler(() => setStaff(null, null));
+    return () => setStaffSessionExpiredHandler(null);
+  }, [setStaff]);
 
   const logout = useCallback(async () => {
     try {
@@ -149,6 +158,7 @@ export default function DashboardView() {
           {active === "orders" && <OrdersTab />}
           {active === "requests" && <RequestsTab />}
           {active === "products" && <ProductsTab />}
+          {active === "blog" && <BlogTab />}
           {active === "emails" && <EmailsTab />}
           {active === "staff" && <StaffTab />}
           {active === "audit" && <AuditTab />}
