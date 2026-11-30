@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 // Story, mission, team, values and registration (CLAUDE.md section 3).
-// Leadership supplied 29 Nov 2026. Story, values and registration are due from ALS on 7 Dec.
+// Leadership supplied 29 Nov 2026; mission, vision and values 30 Nov. Story and registration are due from ALS on 7 Dec.
 
 export default function AboutPage() {
   return (
@@ -55,11 +55,18 @@ export default function AboutPage() {
       </Section>
 
       <Section tone="volta" labelledBy="mission">
-        <div className="mx-auto max-w-3xl">
-          <h2 id="mission" className="text-3xl text-sand sm:text-4xl">
-            Our mission
-          </h2>
-          <p className="mt-8 text-center font-serif text-2xl leading-snug text-sand sm:text-3xl">{ALS.mission}</p>
+        <h2 id="mission" className="sr-only">
+          Mission and vision
+        </h2>
+        <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2 md:gap-16">
+          <div>
+            <h3 className="text-left text-xl font-semibold text-gold-soft">Our mission</h3>
+            <p className="mt-4 font-serif text-2xl leading-snug text-sand sm:text-3xl">{ALS.mission}</p>
+          </div>
+          <div className="border-t border-gold-soft/40 pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0">
+            <h3 className="text-left text-xl font-semibold text-gold-soft">Our vision</h3>
+            <p className="mt-4 font-serif text-2xl leading-snug text-sand sm:text-3xl">{ALS.vision}</p>
+          </div>
         </div>
       </Section>
 
@@ -93,11 +100,15 @@ export default function AboutPage() {
         <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-2">
           <div>
             <h2 id="values" className="text-3xl text-volta lg:text-left">
-              What guides our work
+              Our values
             </h2>
-            <div className="mt-6 text-lg leading-relaxed">
-              <ToConfirm block>the values ALS wants to state publicly, in its own words</ToConfirm>
-            </div>
+            <ul className="mt-6 grid grid-cols-2 gap-x-8 border-t border-line">
+              {ALS.values.map((v) => (
+                <li key={v} className="border-b border-line py-4 font-serif text-2xl font-semibold text-volta">
+                  {v}
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <h2 className="text-3xl text-volta lg:text-left">Registration</h2>

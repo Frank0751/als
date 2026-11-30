@@ -13,7 +13,9 @@ Aquatic Link Solutions (ALS) is a tilapia aquaculture business in Akuse, Eastern
 - **Main business:** producing and selling high-quality tilapia fingerlings to fish farmers. Fingerlings are young fish past the fry stage, ready to stock in ponds and cages and raise to market size.
 - **Grow-out:** ALS also raises tilapia from fingerling to market size in cages on the Volta River.
 - **Training:** ALS trains people in fish farming, with a focus on women and persons with disabilities. Target: train over 1,000 people in 4 years.
-- **Mission:** supply quality stocking materials, promote sustainable fish farming, and contribute to the growth of Ghana's aquaculture industry.
+- **Mission (ALS's words, 30 Nov 2026):** Producing quality tilapia fingerlings and market-ready fish through responsible aquaculture, while creating opportunities for inclusive economic development.
+- **Vision:** To become a leading and trusted aquaculture enterprise in Ghana and beyond.
+- **Values:** Quality, Sustainability, Innovation, Inclusion, Integrity, Community.
 - **Market position:** demand for ALS fingerlings is already higher than supply. The website is NOT mainly a sales tool for fingerlings. ALS has been in the business for over 17 years (confirmed 29 Nov 2026) and grows mainly by recommendation. About 70% of its clients are women.
 - **Contacts:** +233 54 649 3694 (main contact, phone and WhatsApp), +47 90 204 338 (Norway), aquaticlinksolutions@gmail.com. Farm: VRA junction, Power House Street, Akuse (Google Maps pin 6.1017508, 0.1276723).
 - **Leadership (supplied 29 Nov 2026):** James Opoku Agyemang, Founder and CEO; Abigail Obeng Agyemang, General Manager (17+ years in aquaculture). Bios are in `src/content/als.ts`.
