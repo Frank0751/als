@@ -42,11 +42,12 @@ export function Logo({
     <span className="inline-flex items-center gap-2.5 select-none">
       <Image src="/brand/als-mark.png" width={176} height={176} alt="" aria-hidden="true" unoptimized priority style={{ width: size, height: size }} />
       {withText && (
-        // Stacked as requested by ALS (30 Nov 2026): "Aquatic Link" over "Solutions"
+        // Stacked as requested by ALS (30 Nov 2026): "Aquatic Link" over
+        // "Solutions", in subtle 3D on light backgrounds (.wordmark-3d)
         <span
           className={cn(
             "flex flex-col font-serif text-lg font-semibold leading-[1.05] tracking-tight sm:text-xl",
-            light ? "text-sand" : "text-volta"
+            light ? "text-sand" : "wordmark-3d"
           )}
         >
           <span>Aquatic Link</span>

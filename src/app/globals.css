@@ -283,6 +283,15 @@ html {
   }
 }
 
+/* Header name in subtle 3D to match the 3D logo (chosen by Frank, 30 Nov
+   2026, option B). Cobalt face, 2px navy extrusion with no blur, and a soft
+   drop. Real text, so it stays sharp, readable by screen readers and
+   visible to search engines. The face is 8.4:1 on white. */
+.wordmark-3d {
+  color: #0047AB;
+  text-shadow: 0 1px 0 #003A8C, 0 2px 0 #1A2C5B, 0 3px 4px rgba(20, 35, 74, 0.18);
+}
+
 /* Dark surfaces switch the focus ring to sky so it stays visible. */
 .surface-dark {
   --ring: #AFDBF5; /* sky ring on navy, 9.2:1 */
