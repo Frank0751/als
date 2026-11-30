@@ -177,7 +177,7 @@ function Header() {
           <Button
             asChild
             variant="outline"
-            className="relative h-11 rounded border-volta px-3 text-volta hover:bg-teal-50"
+            className="relative h-11 min-w-11 rounded border-volta px-3 text-volta hover:bg-teal-50"
           >
             <Link href="/request-list" aria-label={`Request list, ${count} item${count === 1 ? "" : "s"}`}>
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -246,7 +246,7 @@ function Header() {
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="inline-flex min-h-8 items-center text-teal-100 hover:text-sand hover:underline">
+      <Link href={href} className="inline-flex min-h-11 min-w-11 items-center text-teal-100 hover:text-sand hover:underline">
         {children}
       </Link>
     </li>
@@ -261,7 +261,7 @@ function Footer() {
       <div className="container-als grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo full size={104} />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed">
+          <p className="mt-4 max-w-sm text-base leading-relaxed">
             Tilapia fingerlings from our hatchery in Akuse, grow-out in cages on the Volta River, and free fish
             farming training with a focus on women and persons with disabilities.
           </p>
@@ -272,7 +272,7 @@ function Footer() {
         </div>
         <div>
           <h2 className={cn(heading, "text-left")}>The farm</h2>
-          <ul className="mt-3 space-y-1 text-sm">
+          <ul className="mt-2 text-base">
             <FooterLink href="/about">About ALS</FooterLink>
             <FooterLink href="/operations">Our operations</FooterLink>
             <FooterLink href="/fingerlings">Fingerlings</FooterLink>
@@ -283,7 +283,7 @@ function Footer() {
         </div>
         <div>
           <h2 className={cn(heading, "text-left")}>Work with us</h2>
-          <ul className="mt-3 space-y-1 text-sm">
+          <ul className="mt-2 text-base">
             <FooterLink href="/partner">Partner and invest</FooterLink>
             <FooterLink href="/training">ALS Academy</FooterLink>
             <FooterLink href="/training/apply">Register for ALS Academy</FooterLink>
@@ -293,7 +293,7 @@ function Footer() {
         </div>
         <div>
           <h2 className={cn(heading, "text-left")}>Site</h2>
-          <ul className="mt-3 space-y-1 text-sm">
+          <ul className="mt-2 text-base">
             <FooterLink href="/accessibility">Accessibility statement</FooterLink>
             <FooterLink href="/privacy">Privacy policy</FooterLink>
             <FooterLink href="/terms">Terms</FooterLink>
@@ -305,23 +305,23 @@ function Footer() {
         <div className="container-als flex flex-col gap-5 py-6 text-sm lg:flex-row lg:items-center lg:justify-between">
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
-              <a href={telHref(ALS.phone)} className="text-sand hover:underline">
+              <a href={telHref(ALS.phone)} className="inline-flex min-h-11 items-center text-sand hover:underline">
                 Call {ALS.phone}
               </a>
             </li>
             <li>
-              <a href={telHref(ALS.phoneNorway)} className="text-sand hover:underline">
+              <a href={telHref(ALS.phoneNorway)} className="inline-flex min-h-11 items-center text-sand hover:underline">
                 Norway {ALS.phoneNorway}
               </a>
             </li>
             <li>
-              <a href={waHref(ALS.phone, "Hello Aquatic Link Solutions!")} target="_blank" rel="noreferrer" className="text-sand hover:underline">
+              <a href={waHref(ALS.phone, "Hello Aquatic Link Solutions!")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-sand hover:underline">
                 WhatsApp {ALS.phone}
                 <span className="sr-only"> (opens WhatsApp)</span>
               </a>
             </li>
             <li>
-              <a href={`mailto:${ALS.email}`} className="break-all text-sand hover:underline">
+              <a href={`mailto:${ALS.email}`} className="inline-flex min-h-11 items-center break-all text-sand hover:underline">
                 {ALS.email}
               </a>
             </li>
@@ -373,7 +373,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <Suspense fallback={null}>
         <RouteBridge />
       </Suspense>
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-dvh flex-col">
         <a
           href="#main-content"
           className="no-print sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-gold focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-ink"

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -73,12 +74,11 @@ export default function RootLayout({
       className={`${spectral.variable} ${publicSans.variable}`}
     >
       <head>
-        {/* Apply the saved text size before first paint so the page does not jump */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("als-text-size");if(t&&t!=="normal")document.documentElement.dataset.textSize=t}catch(e){}`,
-          }}
-        />
+        {/* Apply the saved text size before first paint so the page does not jump.
+            next/script with beforeInteractive avoids React's inline-script warning. */}
+        <Script id="als-text-size" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem("als-text-size");if(t&&t!=="normal")document.documentElement.dataset.textSize=t}catch(e){}`}
+        </Script>
       </head>
       <body className="antialiased bg-background text-foreground">
         {children}

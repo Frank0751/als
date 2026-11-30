@@ -192,6 +192,33 @@ html {
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* UX pass (ui-ux-pro-max rules, 30 Nov 2026) */
+  /* tap-delay: no 300ms double-tap wait on phones */
+  html {
+    touch-action: manipulation;
+  }
+  /* cursor-pointer: Tailwind 4 resets buttons to the default arrow */
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  [role="button"],
+  [role="checkbox"],
+  [role="combobox"],
+  label:has(> input[type="radio"]),
+  label:has(> input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+  /* line-length: keep running text near 65 to 75 characters. Centred text
+     and anything with its own max-width class is left alone. */
+  main :where(p, li, dd):not(.text-center) {
+    max-width: 60ch; /* about 70 to 75 characters of Public Sans */
+  }
   body {
     @apply bg-background text-foreground;
   }

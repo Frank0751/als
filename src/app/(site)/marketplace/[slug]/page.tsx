@@ -61,15 +61,15 @@ export default async function ProductPage({ params }: Props) {
     <div className="container-als pb-24 pt-8 sm:pt-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="text-base">
-        <ol className="flex flex-wrap gap-x-2 text-ink-muted">
+        <ol className="flex flex-wrap items-center gap-x-2 text-ink-muted">
           <li>
-            <Link href="/marketplace" className="underline underline-offset-4 hover:text-volta">
+            <Link href="/marketplace" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-volta">
               Marketplace
             </Link>
             <span aria-hidden="true"> /</span>
           </li>
           <li>
-            <Link href={`/marketplace?category=${slugifyCategory(p.category)}`} className="underline underline-offset-4 hover:text-volta">
+            <Link href={`/marketplace?category=${slugifyCategory(p.category)}`} className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-4 hover:text-volta">
               {p.category}
             </Link>
             <span aria-hidden="true"> /</span>

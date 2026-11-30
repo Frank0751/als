@@ -97,7 +97,8 @@ export function ButtonLink({
   children: React.ReactNode;
 }) {
   const cls = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded px-6 text-base font-semibold transition-colors",
+    // press-feedback: a 1px press on tap, none for reduced motion
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded px-6 text-base font-semibold transition-[color,background-color,transform] duration-150 active:translate-y-px motion-reduce:active:translate-y-0",
     buttonClass[variant],
     className
   );

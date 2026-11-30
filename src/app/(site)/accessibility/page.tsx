@@ -155,10 +155,10 @@ export default function Page() {
                 on {ALS.phone}
               </li>
               <li>
-                Email <TextLink href={`mailto:${ALS.email}`}>{ALS.email}</TextLink>
+                Email <TextLink standalone href={`mailto:${ALS.email}`}>{ALS.email}</TextLink>
               </li>
               <li>
-                Use the <TextLink href="/contact">contact form</TextLink>
+                Use the <TextLink standalone href="/contact">contact form</TextLink>
               </li>
             </ul>
             <p>It helps us if you can tell us:</p>
