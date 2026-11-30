@@ -144,12 +144,14 @@ Do not use Vercel or Vercel integrations (Prisma Postgres etc.) for this project
 ### Visual direction
 "Volta at work": a serious, grounded aquaculture business. Real water, real fish, real people. Photography carries the energy; the interface stays calm and confident so investors trust it.
 
-- **Palette** (if ALS's logo has its own colours, derive from those instead and keep the same roles):
-  - Primary deep: deep sea blue `#0B3C5D` (headings, header, footer, dark sections). Changed from Volta Deep `#0F3D3E` on 29 Nov 2026 at ALS's request for a sea blue that matches the logo navy. Token name stays `volta`; lighter sea blue `#1E6F9F` is `sea`.
-  - Primary light: River Sand `#F4F0E6` (page background)
-  - Accent: Fingerling Gold `#D4912A` (calls to action, key highlights only)
-  - Text: `#1A1F1E` on light, `#F4F0E6` on dark. Check every pair meets WCAG AA contrast.
-- **Type pairing:** Spectral (headings, 600) with Public Sans (body and interface). Tabular figures for numbers in impact and admin tables.
+- **Palette: Deep Blue Horizon** (chosen by Frank, 30 Nov 2026; replaces River Sand, Fingerling Gold and the earlier sea blue). Token names in `globals.css` were kept; values changed.
+  - Navy `#1A2C5B` (`volta`): headings, header text, dark bands. 13.5:1 on white.
+  - Cobalt `#0047AB` (`action`, `sea`): buttons with white text, links, highlights. 8.4:1 both ways. Hover `#003A8C`.
+  - Sky `#AFDBF5` (`sky`): accents, text and focus ring on navy (9.2:1). Too light for text on white.
+  - White `#FFFFFF` (`sand`): page background, and light text on dark bands. Light sky tint `#EEF6FC` (`paper`) for alternating sections.
+  - Text `#141B2D` (`ink`), secondary `#4A5570` (`ink-muted`, 7.4:1). Amber `#6E4C12` (`gold-ink`) only for warnings and `[TO CONFIRM]` markers. WhatsApp buttons stay green `#0E7A5A`.
+  - Check every new pair meets WCAG AA contrast.
+- **Type:** Google Sans for headings (600) and body (400), variable weight with optical sizing, loaded with `next/font/google` so it is served from the site, not from Google (chosen by Frank, 30 Nov 2026; replaces Spectral and Public Sans). Tabular figures for numbers in impact and admin tables. Quera was considered but only a demo (letters only, no numbers or punctuation, no commercial licence) is installed; it needs a paid web licence before it can be used.
 - **Shape:** border radius 4px or less. Hairline borders. Generous section spacing (96 to 128px desktop, 64px mobile).
 - **Motion:** subtle, purposeful reveals only. Respect prefers-reduced-motion.
 

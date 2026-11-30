@@ -68,15 +68,15 @@ export default async function ImpactPage() {
         />
         {c ? (
           <dl className="tnum mx-auto grid max-w-4xl gap-8 text-center sm:grid-cols-3">
-            <div className="border-t border-gold-soft/60 pt-5">
+            <div className="border-t border-sky/60 pt-5">
               <dt className="text-base text-teal-100">Registered interest</dt>
               <dd className="mt-2 font-serif text-5xl font-semibold text-sand">{c.applicants.toLocaleString("en-GB")}</dd>
             </div>
-            <div className="border-t border-gold-soft/60 pt-5">
+            <div className="border-t border-sky/60 pt-5">
               <dt className="text-base text-teal-100">Accepted into training</dt>
               <dd className="mt-2 font-serif text-5xl font-semibold text-sand">{c.accepted.toLocaleString("en-GB")}</dd>
             </div>
-            <div className="border-t border-gold-soft/60 pt-5">
+            <div className="border-t border-sky/60 pt-5">
               <dt className="text-base text-teal-100">Completed training</dt>
               <dd className="mt-2 text-lg leading-snug text-sand">Counted once the first course runs</dd>
             </div>

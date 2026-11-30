@@ -1,27 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Google_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
-// Self-hosted brand fonts (Spectral for headings, Public Sans for body and
-// interface): the build must not depend on fetching from Google Fonts at
-// build time, deployment environments may be offline.
-const spectral = localFont({
-  variable: "--font-spectral",
-  src: [
-    { path: "../fonts/spectral-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/spectral-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/spectral-700.woff2", weight: "700", style: "normal" },
-  ],
-  display: "swap",
-});
-
-const publicSans = localFont({
-  variable: "--font-public",
-  src: [
-    { path: "../fonts/public-sans-var.woff2", weight: "100 900", style: "normal" },
-  ],
+// Google Sans for headings, body and interface (chosen by Frank, 30 Nov 2026).
+// next/font downloads it at build time and serves it from this site, so
+// visitors' browsers never contact Google. Variable weight 400 to 700 with
+// optical sizing; GRAD stays at its default of 0.
+const googleSans = Google_Sans({
+  subsets: ["latin"],
+  variable: "--font-gsans",
+  axes: ["opsz"],
   display: "swap",
 });
 
@@ -59,7 +49,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0B3C5D",
+  themeColor: "#1A2C5B",
 };
 
 export default function RootLayout({
@@ -71,7 +61,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${spectral.variable} ${publicSans.variable}`}
+      className={googleSans.variable}
     >
       <head>
         {/* Apply the saved text size before first paint so the page does not jump.

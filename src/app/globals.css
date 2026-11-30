@@ -6,8 +6,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-public);
-  --font-serif: var(--font-spectral);
+  /* Google Sans everywhere (chosen by Frank, 30 Nov 2026), self-hosted by
+     next/font/google. font-serif keeps the same family so existing heading
+     classes need no rewrite. */
+  --font-sans: var(--font-gsans);
+  --font-serif: var(--font-gsans);
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -44,22 +47,23 @@
   --radius-xl: var(--radius);
 
   /*
-   * ALS brand scales ("Volta at work", CLAUDE.md section 8).
-   * Existing utility classes keep their names so the whole app inherits
-   * the brand palette: teal-* = sea blue family (from the ALS logo; the class names are historical), amber-* = Fingerling
-   * Gold family, stone-* = warm ink text and hairline borders.
+   * Deep Blue Horizon (chosen by Frank, 30 Nov 2026; replaces the sand and
+   * gold palette). Navy #1A2C5B, cobalt #0047AB, sky #AFDBF5, white.
+   * The teal-* and stone-* class names are historical: teal-* is now the
+   * blue scale and stone-* a cool grey scale. amber-* stays for warnings
+   * and [TO CONFIRM] markers, which should never look like an action.
    */
-  --color-teal-50: #EAF2F7;
-  --color-teal-100: #D5E5EF;
-  --color-teal-200: #B3CFE0;
-  --color-teal-300: #8DB4CD;
-  --color-teal-400: #4F86A8;
-  --color-teal-500: #2A6A93;
-  --color-teal-600: #1C5A82;
-  --color-teal-700: #144C72;
-  --color-teal-800: #0B3C5D;
-  --color-teal-900: #082F4A;
-  --color-teal-950: #052033;
+  --color-teal-50: #EEF6FC;
+  --color-teal-100: #DCEBF8;
+  --color-teal-200: #AFDBF5;
+  --color-teal-300: #7FB6E6;
+  --color-teal-400: #3D7CC9;
+  --color-teal-500: #1F5FB8;
+  --color-teal-600: #0047AB;
+  --color-teal-700: #003A8C;
+  --color-teal-800: #1A2C5B;
+  --color-teal-900: #14234A;
+  --color-teal-950: #0D1733;
 
   --color-amber-50: #FBF3E3;
   --color-amber-100: #F5E6C8;
@@ -72,120 +76,87 @@
   --color-amber-800: #6E4C12;
   --color-amber-900: #523A0D;
 
-  --color-stone-50: #FAF8F3;
-  --color-stone-100: #F1EDE3;
-  --color-stone-200: #E1DBC9;
-  --color-stone-300: #CBC4B1;
-  --color-stone-400: #A3A697;
-  --color-stone-500: #646C64; /* darkened from #757D74: 4.77:1 on River Sand, was 3.73 */
-  --color-stone-600: #55605B;
-  --color-stone-700: #39433F;
-  --color-stone-800: #1A1F1E;
-  --color-stone-900: #121615;
-  --color-stone-950: #0B0F0E;
+  --color-stone-50: #F7F9FC;
+  --color-stone-100: #EEF2F7;
+  --color-stone-200: #DDE4EE;
+  --color-stone-300: #C3CCDA;
+  --color-stone-400: #8E9AAE;
+  --color-stone-500: #5A6478; /* 5.95:1 on white */
+  --color-stone-600: #475266;
+  --color-stone-700: #333D50;
+  --color-stone-800: #1F2738;
+  --color-stone-900: #141B2D;
+  --color-stone-950: #0B1020;
 
   /*
-   * Semantic brand tokens (CLAUDE.md section 8). New code uses these names;
-   * the teal/amber/stone scales above stay for the prototype views until
-   * each one is rebuilt.
-   *   volta      #0B3C5D  deep sea blue: headings, header, footer, dark sections
- *              (sea blue requested by ALS, 29 Nov 2026; matches the logo navy)
- *   sea        #1E6F9F  lighter sea blue for highlights and rules (4.8:1 on sand)
-   *   volta-night #062436 footer and deepest panels
-   *   sand       #F4F0E6  page background
-   *   paper      #FDFCF8  raised surfaces (forms, tables)
-   *   gold       #D4912A  CTA fills and highlights ONLY, never text on light
-   *   gold-ink   #6E4C12  gold-family text on light (6.8:1 on sand)
-   *   gold-soft  #E4C278  gold-family text and focus ring on dark (7:1 on volta)
-   *   ink        #1A1F1E  body text on light (14.7:1 on sand)
-   *   ink-muted  #55605B  secondary text on light (5.8:1 on sand)
-   *   line       #E1DBC9  hairline borders
+   * Semantic tokens. Names are kept from the first palette so components did
+   * not need rewriting; the values are Deep Blue Horizon. Contrast measured
+   * against white unless noted.
+   *   volta        #1A2C5B  navy: headings, header text, dark bands (13.5:1)
+   *   volta-night  #101C3D  footer and deepest panels
+   *   sea          #0047AB  cobalt: links, highlights, rules (8.4:1)
+   *   action       #0047AB  cobalt button fill, white text (8.4:1)
+   *   action-hover #003A8C  pressed and hover state (10.6:1 with white)
+   *   sky          #AFDBF5  light accent; text and focus ring on navy (9.2:1)
+   *   sand         #FFFFFF  page background; also light text on dark bands
+   *   paper        #EEF6FC  tinted sections and raised surfaces
+   *   ink          #141B2D  body text (17.2:1)
+   *   ink-muted    #4A5570  secondary text (7.4:1; 6.8:1 on paper)
+   *   line         #D6E2EE  hairline borders
+   *   gold-ink     #6E4C12  warning text and [TO CONFIRM] markers (7.8:1)
    */
-  --color-volta: #0B3C5D;
-  --color-volta-night: #062436;
-  --color-sea: #1E6F9F;
-  --color-sand: #F4F0E6;
-  --color-paper: #FDFCF8;
-  --color-gold: #D4912A;
+  --color-volta: #1A2C5B;
+  --color-volta-night: #101C3D;
+  --color-sea: #0047AB;
+  --color-action: #0047AB;
+  --color-action-hover: #003A8C;
+  --color-sky: #AFDBF5;
+  --color-sand: #FFFFFF;
+  --color-paper: #EEF6FC;
   --color-gold-ink: #6E4C12;
-  --color-gold-soft: #E4C278;
-  --color-ink: #1A1F1E;
-  --color-ink-muted: #55605B;
-  --color-line: #E1DBC9;
+  --color-ink: #141B2D;
+  --color-ink-muted: #4A5570;
+  --color-line: #D6E2EE;
 }
 
-/* Public Sans is self-hosted via next/font/local (variables on <html>). */
 html {
-  font-family: var(--font-public), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-gsans), ui-sans-serif, system-ui, sans-serif;
+  font-optical-sizing: auto;
 }
 
 :root {
   --radius: 0.25rem;
-  --background: #F4F0E6;
-  --foreground: #1A1F1E;
-  --card: #FDFCF8;
-  --card-foreground: #1A1F1E;
-  --popover: #FDFCF8;
-  --popover-foreground: #1A1F1E;
-  --primary: #0B3C5D;
-  --primary-foreground: #F4F0E6;
-  --secondary: #E7E1D2;
-  --secondary-foreground: #0B3C5D;
-  --muted: #EDE9DC;
-  --muted-foreground: #55605B;
-  --accent: #FBF3E3;
-  --accent-foreground: #6E4C12;
+  --background: #FFFFFF;
+  --foreground: #141B2D;
+  --card: #FFFFFF;
+  --card-foreground: #141B2D;
+  --popover: #FFFFFF;
+  --popover-foreground: #141B2D;
+  --primary: #1A2C5B;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF6FC;
+  --secondary-foreground: #1A2C5B;
+  --muted: #EEF6FC;
+  --muted-foreground: #4A5570;
+  --accent: #EEF6FC;
+  --accent-foreground: #1A2C5B;
   --destructive: #B42318;
-  --border: #E1DBC9;
-  --input: #D5CEBB;
-  --ring: #0B3C5D; /* Volta Deep focus ring on light surfaces: gold on sand is only 2.34:1 */
-  --chart-1: #0B3C5D;
-  --chart-2: #D4912A;
-  --chart-3: #2A5E5C;
-  --chart-4: #8F6318;
-  --chart-5: #55605B;
-  --sidebar: #EDE9DC;
-  --sidebar-foreground: #1A1F1E;
-  --sidebar-primary: #0B3C5D;
-  --sidebar-primary-foreground: #F4F0E6;
-  --sidebar-accent: #E7E1D2;
-  --sidebar-accent-foreground: #0B3C5D;
-  --sidebar-border: #E1DBC9;
-  --sidebar-ring: #D4912A;
-}
-
-.dark {
-  --background: #0B0F0E;
-  --foreground: #F4F0E6;
-  --card: #121615;
-  --card-foreground: #F4F0E6;
-  --popover: #121615;
-  --popover-foreground: #F4F0E6;
-  --primary: #F4F0E6;
-  --primary-foreground: #0B3C5D;
-  --secondary: #1A1F1E;
-  --secondary-foreground: #F4F0E6;
-  --muted: #1A1F1E;
-  --muted-foreground: #A3A697;
-  --accent: #1A1F1E;
-  --accent-foreground: #E4C278;
-  --destructive: #F04438;
-  --border: #262E2B;
-  --input: #262E2B;
-  --ring: #D4912A;
-  --chart-1: #F4F0E6;
-  --chart-2: #D4912A;
-  --chart-3: #4E7B76;
-  --chart-4: #E4C278;
-  --chart-5: #A3A697;
-  --sidebar: #121615;
-  --sidebar-foreground: #F4F0E6;
-  --sidebar-primary: #0B3C5D;
-  --sidebar-primary-foreground: #F4F0E6;
-  --sidebar-accent: #1A1F1E;
-  --sidebar-accent-foreground: #F4F0E6;
-  --sidebar-border: #262E2B;
-  --sidebar-ring: #D4912A;
+  --border: #D6E2EE;
+  --input: #C3CCDA;
+  --ring: #0047AB; /* cobalt focus ring on light surfaces, 8.4:1 */
+  --chart-1: #1A2C5B;
+  --chart-2: #0047AB;
+  --chart-3: #AFDBF5;
+  --chart-4: #3D7CC9;
+  --chart-5: #4A5570;
+  --sidebar: #EEF6FC;
+  --sidebar-foreground: #141B2D;
+  --sidebar-primary: #1A2C5B;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #DCEBF8;
+  --sidebar-accent-foreground: #1A2C5B;
+  --sidebar-border: #D6E2EE;
+  --sidebar-ring: #0047AB;
 }
 
 @layer base {
@@ -222,18 +193,18 @@ html {
   body {
     @apply bg-background text-foreground;
   }
-  /* Spectral carries every heading, Public Sans carries body and interface.
+  /* Google Sans carries headings, body and interface.
      Only page and section titles (h1, h2) sit centered; card, panel and step
      headings stay left aligned with the body copy that follows them. */
   h1, h2 {
-    font-family: var(--font-spectral), Georgia, serif;
+    font-family: var(--font-gsans), ui-sans-serif, system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     text-align: center;
     overflow-wrap: anywhere;
   }
   h3, h4, h5, h6 {
-    font-family: var(--font-spectral), Georgia, serif;
+    font-family: var(--font-gsans), ui-sans-serif, system-ui, sans-serif;
     font-weight: 600;
     letter-spacing: -0.01em;
     text-align: left;
@@ -270,11 +241,11 @@ html {
 .wa-green { background-color: #0E7A5A; } /* 5.3:1 with white; WhatsApp #25D366 is only 2:1 */
 .wa-green:hover { background-color: #0B6E50; }
 
-/* Loading skeleton blocks: quiet shimmer on the River Sand base */
+/* Loading skeleton blocks: quiet shimmer */
 .skeleton {
   position: relative;
   overflow: hidden;
-  background-color: #E7E1D2;
+  background-color: #EEF2F7;
 }
 .skeleton::after {
   content: "";
@@ -312,9 +283,9 @@ html {
   }
 }
 
-/* Dark surfaces switch the focus ring to gold so it stays visible (4.5:1+). */
+/* Dark surfaces switch the focus ring to sky so it stays visible. */
 .surface-dark {
-  --ring: #E4C278;
+  --ring: #AFDBF5; /* sky ring on navy, 9.2:1 */
 }
 
 /* Text size control (footer and mobile menu). Everything is sized in rem,

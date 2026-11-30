@@ -78,7 +78,7 @@ export default function QuoteRequest() {
       <input type="text" name="website" value="" readOnly hidden aria-hidden="true" tabIndex={-1} autoComplete="off" />
       <Turnstile onToken={setToken} />
       <div>
-        <Button type="submit" disabled={busy} className="h-12 rounded bg-gold px-6 text-base font-semibold text-ink hover:bg-amber-400">
+        <Button type="submit" disabled={busy} className="h-12 rounded bg-action px-6 text-base font-semibold text-white hover:bg-action-hover">
           {busy ? "Sending" : "Send quote request"}
         </Button>
       </div>

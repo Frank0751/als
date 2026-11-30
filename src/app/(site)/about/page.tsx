@@ -60,11 +60,11 @@ export default function AboutPage() {
         </h2>
         <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2 md:gap-16">
           <div>
-            <h3 className="text-left text-xl font-semibold text-gold-soft">Our mission</h3>
+            <h3 className="text-left text-xl font-semibold text-sky">Our mission</h3>
             <p className="mt-4 font-serif text-2xl leading-snug text-sand sm:text-3xl">{ALS.mission}</p>
           </div>
-          <div className="border-t border-gold-soft/40 pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0">
-            <h3 className="text-left text-xl font-semibold text-gold-soft">Our vision</h3>
+          <div className="border-t border-sky/40 pt-10 md:border-l md:border-t-0 md:pl-16 md:pt-0">
+            <h3 className="text-left text-xl font-semibold text-sky">Our vision</h3>
             <p className="mt-4 font-serif text-2xl leading-snug text-sand sm:text-3xl">{ALS.vision}</p>
           </div>
         </div>

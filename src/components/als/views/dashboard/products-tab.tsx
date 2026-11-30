@@ -451,7 +451,7 @@ export default function ProductsTab() {
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-2">
       <h3 id={id} className="text-lg text-volta">{title}</h3>
       {canEdit && (
-        <Button className="min-h-11 rounded bg-gold px-5 font-semibold text-ink hover:bg-gold/90" onClick={() => startAdd(kind)}>
+        <Button className="min-h-11 rounded bg-action px-5 font-semibold text-white hover:bg-action/90" onClick={() => startAdd(kind)}>
           {kind === "FINGERLING" ? "Add a fingerling size" : "Add a marketplace item"}
         </Button>
       )}

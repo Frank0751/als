@@ -35,7 +35,7 @@ export default function Page() {
 
       <div className="container-als pb-16 sm:pb-24">
         <article className="mx-auto max-w-3xl text-base leading-relaxed text-ink sm:text-lg">
-          <p className="border-l-4 border-gold pl-4 text-ink-muted">
+          <p className="border-l-4 border-action pl-4 text-ink-muted">
             Drafted for {ALS.name} to review before launch.
           </p>
           <p className="mt-4 text-ink-muted">
