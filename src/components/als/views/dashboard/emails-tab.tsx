@@ -11,9 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 
 const KIND_LABEL: Record<string, string> = {
-  ORDER_STAGE: "Order stage",
-  RECEIPT: "Receipt",
-  BOOKING: "Booking",
   ONLINE_COURSE: "Online course link",
   APPLICATION: "Academy application",
   APPLICATION_STATUS: "Application status",

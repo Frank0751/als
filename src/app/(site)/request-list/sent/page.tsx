@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import SentClient from "./sent-client";
+import { ALS } from "@/content/als";
+import { PageHeader } from "@/components/site/primitives";
+import RequestSent from "@/components/site/request-sent";
 
 export const metadata: Metadata = {
   title: "Request saved",
@@ -8,5 +10,12 @@ export const metadata: Metadata = {
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
   const { order = "" } = await searchParams;
-  return <SentClient orderNumber={order} />;
+  return (
+    <>
+      <PageHeader title="Request saved" />
+      <div className="container-als pb-24">
+        <RequestSent orderNumber={order} alsPhone={ALS.phone} />
+      </div>
+    </>
+  );
 }

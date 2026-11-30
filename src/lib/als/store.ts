@@ -1,10 +1,10 @@
 "use client";
 
-// Client stores: routing, cart, customer + staff sessions
+// Client stores: routing, request list, staff session, request details draft
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { OrderItemDTO, StaffDTO } from "./types";
+import type { StaffDTO } from "./types";
 import { stashPhone, viewToHref } from "./routes";
 
 // ---------- routing ----------
@@ -44,87 +44,61 @@ export function navigate(view: string, params?: Record<string, string>) {
   useRoute.getState().navigate(view, params);
 }
 
-// ---------- cart ----------
+export type { StaffDTO };
+
+// ---------- request list ----------
+// Items a customer plans to order. Prices here are for display only: the
+// server recalculates every line from the database when the request is saved.
 
 export type CartItem = {
-  kind: "FINGERLING" | "MARKET" | "TRAINING";
+  kind: "FINGERLING" | "MARKET";
   refId: string;
+  slug: string;
   name: string;
   variant: string;
   qty: number;
   unit: string;
   unitPrice: number;
   lineTotal: number;
-  sessionId?: string;
-  date?: string | null;
-  maxQty?: number;
 };
 
 type CartStore = {
   items: CartItem[];
   add: (item: Omit<CartItem, "lineTotal">) => void;
-  setQty: (refId: string, sessionId: string | undefined, qty: number) => void;
-  remove: (refId: string, sessionId?: string) => void;
+  setQty: (refId: string, qty: number) => void;
+  remove: (refId: string) => void;
   clear: () => void;
-  count: () => number;
   subtotal: () => number;
 };
+
+const line = (i: Omit<CartItem, "lineTotal">): CartItem => ({ ...i, lineTotal: Math.round(i.qty * i.unitPrice * 100) / 100 });
 
 export const useCart = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
       add: (item) => {
-        const items = [...get().items];
-        const existing = items.find((i) => i.refId === item.refId && i.sessionId === item.sessionId);
-        if (existing) {
-          existing.qty = Math.min(existing.qty + item.qty, item.maxQty ?? 999999999);
-          existing.unitPrice = item.unitPrice;
-          existing.variant = item.variant;
-          existing.date = item.date ?? existing.date;
-          existing.lineTotal = Math.round(existing.qty * existing.unitPrice * 100) / 100;
-        } else {
-          items.push({ ...item, lineTotal: Math.round(item.qty * item.unitPrice * 100) / 100 });
-        }
-        set({ items });
+        const items = get().items.filter((i) => i.refId !== item.refId);
+        const existing = get().items.find((i) => i.refId === item.refId);
+        const qty = existing && existing.unitPrice === item.unitPrice && existing.variant === item.variant ? existing.qty + item.qty : item.qty;
+        set({ items: [...items, line({ ...item, qty })] });
       },
-      setQty: (refId, sessionId, qty) => {
-        const items = get()
-          .items.map((i) =>
-            i.refId === refId && i.sessionId === sessionId
-              ? { ...i, qty, lineTotal: Math.round(qty * i.unitPrice * 100) / 100 }
-              : i
-          )
-          .filter((i) => i.qty > 0);
-        set({ items });
-      },
-      remove: (refId, sessionId) => {
-        set({ items: get().items.filter((i) => !(i.refId === refId && i.sessionId === sessionId)) });
-      },
+      setQty: (refId, qty) =>
+        set({
+          items: get()
+            .items.map((i) => (i.refId === refId ? line({ ...i, qty }) : i))
+            .filter((i) => i.qty > 0),
+        }),
+      remove: (refId) => set({ items: get().items.filter((i) => i.refId !== refId) }),
       clear: () => set({ items: [] }),
-      count: () => get().items.reduce((s, i) => s + i.qty, 0),
       subtotal: () => Math.round(get().items.reduce((s, i) => s + i.lineTotal, 0) * 100) / 100,
     }),
-    { name: "als-cart" }
-  )
-);
-
-// ---------- customer session ----------
-
-export type CustomerSession = { id: string; name: string; phone: string; email: string | null; city: string | null; address: string | null };
-
-type CustomerStore = {
-  customer: CustomerSession | null;
-  setCustomer: (c: CustomerSession | null) => void;
-};
-
-export const useCustomer = create<CustomerStore>()(
-  persist(
-    (set) => ({
-      customer: null,
-      setCustomer: (c) => set({ customer: c }),
-    }),
-    { name: "als-customer" }
+    {
+      name: "als-request-list",
+      version: 2,
+      // Lists saved by the prototype (training seats, old fields) are dropped
+      migrate: () => ({ items: [] }) as unknown as CartStore,
+    }
   )
 );
 
@@ -147,45 +121,33 @@ export const useStaff = create<StaffStore>()(
   )
 );
 
-// ---------- guest details draft (checkout) ----------
+// ---------- request details draft ----------
+// Kept in this browser so a customer who leaves the page does not retype.
 
-type CheckoutDraft = {
-  name: string; phone: string; email: string; city: string;
-  fulfilment: "PICKUP" | "DELIVERY"; areaName: string; deliveryDate: string;
-  paymentMethod: string; notes: string;
+export type RequestDraft = {
+  name: string;
+  phone: string;
+  fulfilment: "PICKUP" | "DELIVERY";
+  deliveryLocation: string;
+  preferredDate: string;
+  note: string;
 };
 
-const emptyDraft: CheckoutDraft = { name: "", phone: "", email: "", city: "", fulfilment: "PICKUP", areaName: "", deliveryDate: "", paymentMethod: "", notes: "" };
+const emptyDraft: RequestDraft = { name: "", phone: "", fulfilment: "PICKUP", deliveryLocation: "", preferredDate: "", note: "" };
 
-type CheckoutStore = {
-  draft: CheckoutDraft;
-  set: (patch: Partial<CheckoutDraft>) => void;
+type DraftStore = {
+  draft: RequestDraft;
+  set: (patch: Partial<RequestDraft>) => void;
   reset: () => void;
 };
 
-export const useCheckout = create<CheckoutStore>()(
+export const useRequestDraft = create<DraftStore>()(
   persist(
     (set) => ({
       draft: emptyDraft,
       set: (patch) => set((st) => ({ draft: { ...st.draft, ...patch } })),
       reset: () => set({ draft: emptyDraft }),
     }),
-    { name: "als-checkout" }
+    { name: "als-request-details", version: 2, migrate: () => ({ draft: emptyDraft }) as unknown as DraftStore }
   )
 );
-
-// ---------- helpers ----------
-
-export function itemsToOrderItems(items: CartItem[]): OrderItemDTO[] {
-  return items.map((i) => ({
-    kind: i.kind,
-    refId: i.refId,
-    name: i.name,
-    variant: i.variant,
-    qty: i.qty,
-    unit: i.unit,
-    unitPrice: i.unitPrice,
-    lineTotal: Math.round(i.qty * i.unitPrice * 100) / 100,
-    date: i.date ?? null,
-  }));
-}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/db";
 import { ALS, PHOTOS, waHref } from "@/content/als";
 import { ghs } from "@/lib/als/format";
-import type { PriceTier } from "@/lib/als/types";
+import { getFingerlings } from "@/lib/als/products";
+import { dateText } from "@/lib/als/orders";
 import { ButtonLink, PageHeader, Photo, Section, SectionHeading, ToConfirm } from "@/components/site/primitives";
-import FingerlingRequest, { type FingerlingSize } from "@/components/site/fingerling-request";
+import FingerlingRequest from "@/components/site/fingerling-request";
 import QuoteRequest from "@/components/site/quote-request";
 
 export const metadata: Metadata = {
@@ -34,35 +34,8 @@ const STEPS = [
   ["ALS confirms", "We confirm availability, price and date on WhatsApp or by phone. Payment is agreed directly with ALS staff, never on this site."],
 ] as const;
 
-function parseTiers(raw: string | null): PriceTier[] | null {
-  if (!raw) return null;
-  try {
-    return JSON.parse(raw) as PriceTier[];
-  } catch {
-    return null;
-  }
-}
-
 export default async function FingerlingsPage() {
-  const [products, nextOpen] = await Promise.all([
-    db.product.findMany({ where: { kind: "FINGERLING", active: true }, orderBy: { price: "asc" } }),
-    db.collectionDate.findFirst({
-      where: { isOpen: true, date: { gte: new Date().toISOString().slice(0, 10) } },
-      orderBy: { date: "asc" },
-    }),
-  ]);
-
-  const sizes: (FingerlingSize & { spec: string | null; description: string })[] = products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    unit: p.unit,
-    price: p.price,
-    priceTiers: parseTiers(p.priceTiers),
-    availability: p.availability,
-    availabilityNote: p.availabilityNote,
-    spec: p.spec,
-    description: p.description,
-  }));
+  const sizes = await getFingerlings();
 
   return (
     <>
@@ -93,14 +66,20 @@ export default async function FingerlingsPage() {
           <ol className="mx-auto max-w-4xl divide-y divide-line border-y border-line">
             {sizes.map((s) => {
               const status = STATUS[s.availability] ?? STATUS.AVAILABLE;
-              const note = s.availability === "FULLY_BOOKED" || s.availability === "NEXT_CYCLE" ? s.availabilityNote : null;
+              // "Fully booked until [date]" and the next-cycle date (CLAUDE.md section 4)
+              const label =
+                s.availability === "FULLY_BOOKED" && s.availableFrom
+                  ? `Fully booked until ${dateText(s.availableFrom)}`
+                  : status.label;
+              const note =
+                s.availability === "NEXT_CYCLE" && s.availableFrom ? `Next cycle from ${dateText(s.availableFrom)}` : s.availabilityNote;
               return (
                 <li key={s.id} className="grid gap-6 py-8 md:grid-cols-[1fr_1.1fr] md:gap-10">
                   <div>
                     <h3 className="text-left text-2xl text-volta">{s.name}</h3>
                     <p className="mt-2">
                       <span className={`inline-block rounded-sm border px-2 py-0.5 text-sm font-semibold ${status.tone}`}>
-                        {status.label}
+                        {label}
                       </span>
                       {note && <span className="ml-2 text-base text-ink-muted">{note}</span>}
                     </p>
@@ -120,7 +99,7 @@ export default async function FingerlingsPage() {
                       )}
                     </p>
                   </div>
-                  <FingerlingRequest size={s} nextDate={nextOpen?.date ?? null} />
+                  <FingerlingRequest size={s} />
                 </li>
               );
             })}
