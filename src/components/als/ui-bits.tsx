@@ -37,13 +37,15 @@ export function Logo({
     <span className="inline-flex items-center gap-2.5 select-none">
       <Image src="/brand/als-mark.png" width={512} height={512} alt="" aria-hidden="true" sizes={`${size}px`} style={{ width: size, height: size }} priority />
       {withText && (
+        // Stacked as requested by ALS (30 Nov 2026): "Aquatic Link" over "Solutions"
         <span
           className={cn(
-            "font-serif text-[1.05rem] font-semibold leading-tight tracking-tight sm:text-lg",
+            "flex flex-col font-serif text-lg font-semibold leading-[1.05] tracking-tight sm:text-xl",
             light ? "text-sand" : "text-volta"
           )}
         >
-          Aquatic Link Solutions
+          <span>Aquatic Link</span>
+          <span>Solutions</span>
         </span>
       )}
     </span>
