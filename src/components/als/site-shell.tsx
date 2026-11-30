@@ -147,7 +147,7 @@ function Header() {
   }, [open]);
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line bg-sand/95 backdrop-blur supports-[backdrop-filter]:bg-sand/85">
+    <header className="no-print sticky top-0 z-40 border-b border-line bg-sand">
       <div className="container-als flex h-16 items-center gap-3">
         <Link href="/" className="flex shrink-0 items-center rounded" aria-label="Aquatic Link Solutions, home">
           <Logo />
