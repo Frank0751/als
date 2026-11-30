@@ -77,7 +77,7 @@ export default async function TrainingPage() {
             </li>
           ))}
         </ol>
-        <p className="mx-auto mt-8 max-w-3xl text-lg leading-relaxed">{ACADEMY.marketing}</p>
+        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed">{ACADEMY.marketing}</p>
       </Section>
 
       <Section tone="paper" labelledBy="formats">

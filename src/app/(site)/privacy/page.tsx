@@ -248,19 +248,19 @@ export default function Page() {
           <Part id="contact" title="Contact us about privacy">
             <ul className="list-disc space-y-2 pl-5">
               <li>
-                Email <TextLink href={`mailto:${ALS.email}`}>{ALS.email}</TextLink>
+                Email <TextLink standalone href={`mailto:${ALS.email}`}>{ALS.email}</TextLink>
               </li>
               <li>
-                Call <TextLink href={telHref(ALS.phone)}>{ALS.phone}</TextLink>
+                Call <TextLink standalone href={telHref(ALS.phone)}>{ALS.phone}</TextLink>
               </li>
               <li>
-                <TextLink href={waHref(ALS.phone, "Hello ALS, I have a question about my personal information.")}>
+                <TextLink standalone href={waHref(ALS.phone, "Hello ALS, I have a question about my personal information.")}>
                   Send us a WhatsApp message
                 </TextLink>
               </li>
               <li>Write to {ALS.postal}</li>
               <li>
-                Use the <TextLink href="/contact">contact form</TextLink>
+                Use the <TextLink standalone href="/contact">contact form</TextLink>
               </li>
             </ul>
           </Part>
